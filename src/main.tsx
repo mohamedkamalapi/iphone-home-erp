@@ -14,8 +14,23 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
         const url = (r.active && r.active.scriptURL) || (r.waiting && r.waiting.scriptURL) || (r.installing && r.installing.scriptURL) || ''
         if (url.indexOf('sw-pwa.js') === -1) await r.unregister()
       }
-      const reg = await navigator.serviceWorker.register(new URL('sw-pwa.js?v=6', document.baseURI).href, { updateViaCache: 'none' })
+      const reg = await navigator.serviceWorker.register(new URL('sw-pwa.js?v=7', document.baseURI).href, { updateViaCache: 'none' })
       reg.update().catch(() => {})
+      const activate = (w: ServiceWorker | null) => { if (w) w.postMessage('SKIP_WAITING') }
+      activate(reg.waiting)
+      reg.addEventListener('updatefound', () => {
+        const nw = reg.installing
+        if (nw) nw.addEventListener('statechange', () => { if (nw.state === 'installed') activate(nw) })
+      })
+      let reloaded = false
+      navigator.serviceWorker.addEventListener('controllerchange', () => {
+        if (reloaded) return
+        reloaded = true
+        if (sessionStorage.getItem('ih-erp-reloaded') !== '1') {
+          sessionStorage.setItem('ih-erp-reloaded', '1')
+          location.reload()
+        }
+      })
     } catch (e) {
       console.warn('sw registration failed', e)
     }

@@ -21,6 +21,7 @@ import Users from './pages/Users'
 import Audit from './pages/Audit'
 import type { ModuleKey } from './lib/types'
 import { APP_VERSION, SYNC_LABEL, syncState, lastSavedText } from './lib/sync'
+import { fmtDate } from './lib/format'
 
 export const ROUTES: { key: string; label: string; icon: string; mod: ModuleKey; group: string }[] = [
   { key: 'dashboard', label: 'لوحة التحكم', icon: 'dashboard', mod: 'dashboard', group: 'الرئيسية' },
@@ -216,7 +217,8 @@ function Shell() {
         <div className="mtop-titles">
           <b className="mtop-title">{current.label}</b>
           <small className="mut mtop-store">
-            <i className={'sdot ' + syncState(online, queued)} />{db.settings.storeName}
+            <i className={'sdot ' + syncState(online, queued)} />
+            <span className="mtop-meta">{fmtDate(new Date().toISOString())} · {db.branches[0]?.name} · v{APP_VERSION}</span>
           </small>
         </div>
         <div style={{ flex: 1 }} />

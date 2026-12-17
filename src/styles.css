@@ -520,3 +520,16 @@ html[data-theme='light'] .mtop .mut{color:#7A7A82}
   .tabbar a.on svg,.tabbar button.on svg{color:#fff!important;opacity:1}
   html[data-theme='light'] .tabbar a.on,html[data-theme='light'] .tabbar button.on{color:#fff!important}
 }
+
+/* ---------- explicit active colors (no vars) + header date line + spacing ---------- */
+.tabbar a.on,.tabbar button.on{background:#0A84FF!important;color:#FFFFFF!important}
+.tabbar a.on svg,.tabbar button.on svg{color:#FFFFFF!important;opacity:1}
+.seg button.on{background:#0A84FF!important;color:#FFFFFF!important}
+.dnav a.on{background:rgba(10,132,255,.16)!important;border-color:rgba(10,132,255,.55)!important;color:#0A84FF!important}
+.mtop-meta{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media (max-width:860px){
+  .main{padding-top:16px}
+  .top{margin-bottom:14px}
+  .kpis{margin-top:14px;margin-bottom:6px}
+  .kpis+.card,.card+.card,.split{margin-top:12px}
+}
