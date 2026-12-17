@@ -122,7 +122,22 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     const apply = () => {
       const t = db.settings.theme
       const dark = t === 'dark' || (t === 'auto' && window.matchMedia('(prefers-color-scheme: dark)').matches)
-      document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light')
+      const resolved = dark ? 'dark' : 'light'
+      document.documentElement.setAttribute('data-theme', resolved)
+      try {
+        localStorage.setItem('iphonehome.erp.theme', resolved)
+        // keep the stored db in sync instantly so the next reload paints the right theme
+        const raw = localStorage.getItem(DB_KEY)
+        if (raw) {
+          const d = JSON.parse(raw)
+          if (d && d.settings && d.settings.theme !== t) {
+            d.settings.theme = t
+            localStorage.setItem(DB_KEY, JSON.stringify(d))
+          }
+        }
+      } catch {}
+      const meta = document.querySelector('meta[name="theme-color"]')
+      if (meta) meta.setAttribute('content', dark ? '#0B0B0D' : '#EDEEF2')
     }
     apply()
     const mq = window.matchMedia('(prefers-color-scheme: dark)')

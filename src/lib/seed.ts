@@ -203,7 +203,7 @@ export function buildSeed(): DB {
       currency: 'ج.م',
       taxRate: 14,
       taxEnabled: false,
-      theme: 'dark',
+      theme: 'light',
       lang: 'ar',
       labelSize: '50x30',
       receiptFooter: 'شكرًا لتعاملكم مع آيفون هوم — الضمان لا يشمل الكسر أو السوائل',

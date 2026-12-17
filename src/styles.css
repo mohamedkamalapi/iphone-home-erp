@@ -576,3 +576,40 @@ input[type='date'].nice-date-src{display:none!important}
 .nice-dateview svg{color:var(--mut);flex:none}
 .nice-dateview .ph{color:var(--mut)}
 .nice-dateview .nice-dv-text{font-variant-numeric:tabular-nums}
+
+/* ---------- build 10: coloured tab strips (seg + bottom bar) ---------- */
+html{background:#EDEEF2}
+html[data-theme='dark']{background:#0B0B0D}
+
+.seg{background:#E1EBFF!important;border:1px solid rgba(10,132,255,.28)!important;border-radius:14px!important;padding:4px!important;gap:4px!important}
+.seg button{background:#F2F7FF!important;border:1px solid rgba(10,132,255,.18)!important;color:#2F63B8!important;
+  border-radius:11px!important;font-weight:800!important}
+html[data-theme='light'] .seg button{background:#F2F7FF!important;color:#2F63B8!important}
+.seg button.on{background:#0A84FF!important;border-color:#0A84FF!important;color:#FFFFFF!important;
+  box-shadow:0 6px 16px rgba(10,132,255,.35)!important}
+html[data-theme='dark'] .seg{background:rgba(10,132,255,.16)!important;border-color:rgba(10,132,255,.36)!important}
+html[data-theme='dark'] .seg button{background:rgba(10,132,255,.22)!important;border-color:rgba(10,132,255,.32)!important;color:#9EC8FF!important}
+html[data-theme='dark'] .seg button.on{background:#0A84FF!important;border-color:#0A84FF!important;color:#FFFFFF!important}
+
+@media (max-width:860px){
+  .tabbar{background:linear-gradient(180deg,#F4F8FF,#E5EDFC)!important;border:1px solid rgba(10,132,255,.24)!important;
+    box-shadow:0 14px 34px rgba(20,40,80,.18)!important}
+  .tabbar a,.tabbar button{background:rgba(10,132,255,.10)!important;border:1px solid rgba(10,132,255,.16)!important;
+    color:#3D6CB4!important}
+  html[data-theme='light'] .tabbar a,html[data-theme='light'] .tabbar button{background:rgba(10,132,255,.10)!important;color:#3D6CB4!important}
+  .tabbar a.on,.tabbar button.on{background:#0A84FF!important;border-color:#0A84FF!important;color:#FFFFFF!important;
+    box-shadow:0 8px 20px rgba(10,132,255,.45)!important}
+  .tabbar a.on svg,.tabbar button.on svg{color:#FFFFFF!important;opacity:1}
+  html[data-theme='dark'] .tabbar{background:linear-gradient(180deg,rgba(24,32,48,.97),rgba(13,17,26,.99))!important;border-color:rgba(10,132,255,.30)!important}
+  html[data-theme='dark'] .tabbar a,html[data-theme='dark'] .tabbar button{background:rgba(10,132,255,.20)!important;
+    border-color:rgba(10,132,255,.26)!important;color:#9EC8FF!important}
+  html[data-theme='dark'] .tabbar a.on,html[data-theme='dark'] .tabbar button.on{background:#0A84FF!important;color:#FFFFFF!important}
+}
+
+/* ---------- build 10 fix: active tab must win over the light-theme inactive rule ---------- */
+html[data-theme='light'] .seg button.on{background:#0A84FF!important;border-color:#0A84FF!important;color:#FFFFFF!important}
+@media (max-width:860px){
+  html[data-theme='light'] .tabbar a.on,html[data-theme='light'] .tabbar button.on{
+    background:#0A84FF!important;border-color:#0A84FF!important;color:#FFFFFF!important;
+    box-shadow:0 8px 20px rgba(10,132,255,.45)!important}
+}
