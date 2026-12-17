@@ -20,6 +20,7 @@ import Settings from './pages/Settings'
 import Users from './pages/Users'
 import Audit from './pages/Audit'
 import type { ModuleKey } from './lib/types'
+import { APP_VERSION, SYNC_LABEL, syncState, lastSavedText } from './lib/sync'
 
 export const ROUTES: { key: string; label: string; icon: string; mod: ModuleKey; group: string }[] = [
   { key: 'dashboard', label: 'لوحة التحكم', icon: 'dashboard', mod: 'dashboard', group: 'الرئيسية' },
@@ -77,11 +78,123 @@ function useTableLabels(dep: unknown) {
   }, [dep])
 }
 
+function UserChip(props: { name: string; role: string; onLogout?: () => void }) {
+  const initials = (props.name || '').trim().split(/\s+/).slice(0, 2).map((w) => w[0]).join('')
+  return (
+    <div className="uchip">
+      <div className="uav">{initials}</div>
+      <div className="umeta">
+        <b>{props.name}</b>
+        <span>{props.role}</span>
+      </div>
+      {props.onLogout && (
+        <button className="btn btn-ico btn-sm" onClick={props.onLogout} title="خروج" aria-label="خروج">
+          <Icon name="logout" size={15} />
+        </button>
+      )}
+    </div>
+  )
+}
+
+function SyncBar(props: { online: boolean; queued: number; lastSaved: string | null }) {
+  const st = syncState(props.online, props.queued)
+  return (
+    <div className="syncrow">
+      <span className="vbadge">v{APP_VERSION}</span>
+      <span className={'syncpill ' + st} title={lastSavedText(props.lastSaved)}>
+        <i className={'sd ' + st} />
+        {SYNC_LABEL[st]}
+        {props.queued > 0 ? ' · ' + props.queued : ''}
+      </span>
+      <span className="synctime">{lastSavedText(props.lastSaved)}</span>
+    </div>
+  )
+}
+
+function MenuDrawer(props: {
+  open: boolean; onClose: () => void; route: string
+  groups: string[]; can: (m: ModuleKey) => boolean
+  user: { name: string }; roleName: string; storeName: string; onLogout: () => void
+  online: boolean; queued: number; lastSaved: string | null
+}) {
+  const { open, onClose, route, groups, can, user, roleName, storeName, onLogout, online, queued, lastSaved } = props
+  const [dx, setDx] = useState(0)
+  const startX = React.useRef(0)
+
+  useEffect(() => {
+    if (!open) return
+    const prev = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose() }
+    window.addEventListener('keydown', onKey)
+    return () => { document.body.style.overflow = prev; window.removeEventListener('keydown', onKey) }
+  }, [open, onClose])
+
+  if (!open) return null
+
+  return (
+    <div className="dwrap" role="dialog" aria-modal="true" aria-label="قائمة الأقسام">
+      <div className="dscrim" onClick={onClose} />
+      <aside
+        className="drawer"
+        style={dx ? { transform: `translateX(${dx}px)`, transition: 'none' } : undefined}
+        onTouchStart={(e) => { startX.current = e.touches[0].clientX }}
+        onTouchMove={(e) => {
+          const d = e.touches[0].clientX - startX.current
+          if (d > 0) setDx(d)
+        }}
+        onTouchEnd={() => { if (dx > 70) onClose(); setDx(0) }}
+      >
+        <div className="dhead">
+          <div className="logo" style={{ width: 34, height: 34, borderRadius: 11, display: 'grid', placeItems: 'center', background: 'linear-gradient(180deg,var(--s3),var(--s2))', border: '1px solid var(--line)' }}>
+            <AppleLogo size={19} />
+          </div>
+          <div style={{ lineHeight: 1.2 }}>
+            <b style={{ fontSize: 13.5 }}>{storeName}</b>
+            <small className="mut" style={{ display: 'block', fontSize: 10 }}>كل الأقسام</small>
+          </div>
+          <div style={{ flex: 1 }} />
+          <button className="btn btn-ico btn-sm" onClick={onClose} aria-label="إغلاق القائمة"><Icon name="close" size={16} /></button>
+        </div>
+
+        <nav className="dnav">
+          {groups.map((g) => (
+            <React.Fragment key={g}>
+              <div className="dgrp">{g}</div>
+              {ROUTES.filter((r) => r.group === g).map((r) => {
+                const ok = can(r.mod)
+                return (
+                  <a key={r.key} href={'#/' + r.key}
+                    className={(route === r.key ? 'on' : '') + (ok ? '' : ' off')}
+                    aria-current={route === r.key ? 'page' : undefined}
+                    onClick={() => { if (ok) onClose() }}>
+                    <Icon name={r.icon} size={18} />{r.label}
+                    {route === r.key && <span style={{ flex: 1 }} />}
+                    {route === r.key && <Icon name="check" size={15} />}
+                  </a>
+                )
+              })}
+            </React.Fragment>
+          ))}
+        </nav>
+
+        <div className="dfoot">
+          <SyncBar online={online} queued={queued} lastSaved={lastSaved} />
+          <UserChip name={user.name} role={roleName} onLogout={onLogout} />
+        </div>
+      </aside>
+    </div>
+  )
+}
+
 function Shell() {
-  const { user, db, toasts, logout, can, online, role, queued } = useStore()
+  const { user, db, toasts, logout, can, online, role, queued, lastSaved } = useStore()
   const route = useHash()
   const { tick } = useStore()
+  const [menu, setMenu] = useState(false)
   useTableLabels(route + ':' + tick)
+
+  useEffect(() => { setMenu(false) }, [route])
 
   if (!user) return <Login />
 
@@ -93,6 +206,22 @@ function Shell() {
 
   return (
     <div className="app">
+      <header className="mtop">
+        <button className="mtop-btn" onClick={() => setMenu(true)} aria-label="قائمة الأقسام" aria-expanded={menu}>
+          <Icon name="menu" size={20} />
+        </button>
+        <div className="logo" style={{ width: 32, height: 32, borderRadius: 10, display: 'grid', placeItems: 'center', background: 'linear-gradient(180deg,var(--s3),var(--s2))', border: '1px solid var(--line)' }}>
+          <AppleLogo size={18} />
+        </div>
+        <div style={{ lineHeight: 1.2, minWidth: 0 }}>
+          <b style={{ display: 'block', fontSize: 13.5, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{db.settings.storeName}</b>
+          <small className="mut" style={{ display: 'flex', alignItems: 'center', gap: 5, fontSize: 10, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+            <i className={'sdot ' + syncState(online, queued)} />{current.label}
+          </small>
+        </div>
+        <div style={{ flex: 1 }} />
+        <button className="mtop-btn" onClick={() => go('pos')} aria-label="نقطة البيع"><Icon name="pos" size={19} /></button>
+      </header>
       <aside className="side">
         <div className="brand">
           <div className="logo"><AppleLogo size={22} /></div>
@@ -119,18 +248,8 @@ function Shell() {
           ))}
         </nav>
         <div className="hr" />
-        <div className="row" style={{ borderBottom: 0 }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-            <div className="logo" style={{ width: 30, height: 30, borderRadius: 10, display: 'grid', placeItems: 'center', background: 'var(--s3)' }}>
-              <Icon name="user" size={15} />
-            </div>
-            <div style={{ lineHeight: 1.25 }}>
-              <div style={{ fontSize: 12.5, fontWeight: 700 }}>{user.name}</div>
-              <div className="mut" style={{ fontSize: 10.5 }}>{db.roles[role!]?.name}</div>
-            </div>
-          </div>
-          <button className="btn btn-ico btn-sm" onClick={logout} title="خروج"><Icon name="logout" size={15} /></button>
-        </div>
+        <SyncBar online={online} queued={queued} lastSaved={lastSaved} />
+        <UserChip name={user.name} role={db.roles[role!]?.name || ''} onLogout={logout} />
       </aside>
 
       <main className="main">
@@ -161,8 +280,14 @@ function Shell() {
             </a>
           )
         })}
-        <a href="#/settings" className={route === 'settings' ? 'on' : ''}><Icon name="settings" size={20} />المزيد</a>
+        <button type="button" className={menu ? 'on' : ''} onClick={() => setMenu(true)} aria-label="كل الأقسام">
+          <Icon name="menu" size={20} />المزيد
+        </button>
       </nav>
+
+      <MenuDrawer open={menu} onClose={() => setMenu(false)} route={route} groups={groups}
+        can={can} user={user} roleName={db.roles[role!]?.name || ''} storeName={db.settings.storeName}
+        onLogout={logout} online={online} queued={queued} lastSaved={lastSaved} />
 
       <Toasts items={toasts} />
       <NicePickers />

@@ -33,6 +33,7 @@ const P: Record<string, string> = {
   down: 'M12 5v14m0 0 6-6m-6 6-6-6',
   barcode: 'M4 5v14m3-14v14m3-9v9m3-14v14m3-14v9m3-9v14',
   filter: 'M4 6h16M7 12h10M10 18h4',
+  menu: 'M4 7h16M4 12h16M4 17h16',
   refresh: 'M20 12a8 8 0 1 1-2.3-5.6M20 4v4h-4',
   logout: 'M15 12H4m0 0 3-3m-3 3 3 3m5-9h6a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-6',
   alert: 'M12 4 3 20h18L12 4Zm0 5v6m0 3v.5',

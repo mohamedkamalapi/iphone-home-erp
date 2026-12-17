@@ -2,6 +2,7 @@ import React, { createContext, useContext, useEffect, useMemo, useRef, useState,
 import type { DB, ModuleKey, Role, User } from '../lib/types'
 import { buildSeed } from '../lib/seed'
 import { nowISO } from '../lib/format'
+import { SAVED_KEY } from '../lib/sync'
 
 const DB_KEY = 'iphonehome.erp.db.v3'
 const SESSION_KEY = 'iphonehome.erp.session'
@@ -23,6 +24,7 @@ interface Ctx {
   toast: (text: string, kind?: ToastKind) => void
   can: (m: ModuleKey, a?: 'v' | 'c' | 'e' | 'd' | 'x') => boolean
   role: Role | null
+  lastSaved: string | null
   resetDemo: () => void
   exportJSON: () => string
   importJSON: (raw: string) => boolean
@@ -58,6 +60,9 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   })
   const [toasts, setToasts] = useState<ToastItem[]>([])
   const [online, setOnline] = useState(navigator.onLine)
+  const [lastSaved, setLastSaved] = useState<string | null>(() => {
+    try { return localStorage.getItem(SAVED_KEY) } catch { return null }
+  })
   const [queued, setQueued] = useState<number>(() => {
     try { return JSON.parse(localStorage.getItem(QUEUE_KEY) || '[]').length } catch { return 0 }
   })
@@ -66,7 +71,12 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   const scheduleSave = useCallback((next: DB) => {
     clearTimeout(saveTimer.current)
     saveTimer.current = setTimeout(() => {
-      try { localStorage.setItem(DB_KEY, JSON.stringify(next)) } catch (e) { console.warn('save failed', e) }
+      try {
+        localStorage.setItem(DB_KEY, JSON.stringify(next))
+        const at = new Date().toISOString()
+        localStorage.setItem(SAVED_KEY, at)
+        setLastSaved(at)
+      } catch (e) { console.warn('save failed', e) }
     }, 250)
   }, [])
 
@@ -173,8 +183,8 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   }, [toast])
 
   const value = useMemo<Ctx>(() => ({
-    db, tick, user, toasts, online, queued, commit, login, logout, toast, can, role, resetDemo, exportJSON, importJSON,
-  }), [db, tick, user, toasts, online, queued, commit, login, logout, toast, can, role, resetDemo, exportJSON, importJSON])
+    db, tick, user, toasts, online, queued, lastSaved, commit, login, logout, toast, can, role, resetDemo, exportJSON, importJSON,
+  }), [db, tick, user, toasts, online, queued, lastSaved, commit, login, logout, toast, can, role, resetDemo, exportJSON, importJSON])
 
   return <StoreCtx.Provider value={value}>{children}</StoreCtx.Provider>
 }
