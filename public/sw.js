@@ -1,4 +1,4 @@
-const CACHE = 'iphonehome-erp-v1';
+const CACHE = 'iphonehome-erp-v3';
 const CORE = ['./', './index.html', './manifest.webmanifest'];
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(CORE)).then(() => self.skipWaiting()));
