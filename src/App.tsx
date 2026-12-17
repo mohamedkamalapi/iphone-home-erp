@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react'
 import { StoreProvider, useStore } from './state/store'
 import { Icon, AppleLogo } from './components/icons'
 import { Toasts } from './components/ui'
+import NicePickers from './components/NicePickers'
 import Login from './pages/Login'
 import Dashboard from './pages/Dashboard'
 import POS from './pages/POS'
@@ -164,6 +165,7 @@ function Shell() {
       </nav>
 
       <Toasts items={toasts} />
+      <NicePickers />
     </div>
   )
 }
