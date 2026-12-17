@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react'
 import { useStore } from '../state/store'
-import { Card, Kpi, PageHead, Seg, Tag, Empty, Bar } from '../components/ui'
+import { Card, Kpi, HeroKpi, PageHead, Seg, Tag, Empty, Bar } from '../components/ui'
 import { LineChart, Donut, HBars, Heatmap } from '../components/charts'
 import { Icon } from '../components/icons'
 import { rangeOf, money0, money, num, fmtDate, fmtTime, round2 } from '../lib/format'
@@ -55,9 +55,10 @@ export default function Dashboard() {
       </PageHead>
 
       <div className="grid kpis" style={{ marginBottom: 12 }}>
-        <Kpi label="الإيرادات" value={money0(k.revenue)} delta={<span className={k.revenue >= prev.revenue ? 'up' : 'down'}>{delta(k.revenue, prev.revenue)} عن الفترة السابقة</span>} icon="reports" />
-        <Kpi label="صافي الربح" value={money0(k.netProfit)} tone={k.netProfit >= 0 ? '' : 'down'}
-          delta={<span className={k.netProfit >= prev.netProfit ? 'up' : 'down'}>{delta(k.netProfit, prev.netProfit)} · ربح إجمالي {money0(k.grossProfit)}</span>} icon="up" />
+        <HeroKpi label="الإيرادات" value={money0(k.revenue)} tone="bl" icon="reports"
+          tiles={[{ k: 'عن السابقة', v: delta(k.revenue, prev.revenue) }, { k: 'فواتير', v: num(k.invoiceCount) }]} />
+        <HeroKpi label="صافي الربح" value={money0(k.netProfit)} tone={k.netProfit >= 0 ? 'gr' : 'rd'} icon="up"
+          tiles={[{ k: 'ربح إجمالي (ج.م)', v: num(Math.round(k.grossProfit)) }, { k: 'عن السابقة', v: delta(k.netProfit, prev.netProfit) }]} />
         <Kpi label="القطع المبيعة" value={num(k.items)} delta={`${num(k.invoiceCount)} فاتورة · متوسط ${money0(k.avgTicket)}`} icon="tag" />
         <Kpi label="المصروفات" value={money0(k.expenses)} delta={<span className="down">{delta(k.expenses, prev.expenses)} عن الفترة السابقة</span>} icon="expenses" />
         <Kpi label="الكاش في الخزنة" value={money0(totalCash(db))} delta={`${db.accounts.length} حسابات · إجمالي ${money0(totalCash(db) + totalBanks(db))}`} icon="cash" />

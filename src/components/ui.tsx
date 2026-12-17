@@ -38,6 +38,24 @@ export function Kpi({ label, value, delta, tone = '', icon }: { label: string; v
   )
 }
 
+export function HeroKpi({ label, value, tone = 'bl', icon, tiles }: {
+  label: string; value: React.ReactNode; tone?: 'bl' | 'gr' | 'rd'; icon?: string;
+  tiles?: { k: string; v: React.ReactNode }[]
+}) {
+  return (
+    <div className={'card kpi hero ' + tone}>
+      <small>{label}</small>
+      <b>{value}</b>
+      {tiles && tiles.length > 0 && (
+        <div className="hero-tiles">
+          {tiles.map((t, i) => <span key={i}><i>{t.k}</i><em>{t.v}</em></span>)}
+        </div>
+      )}
+      {icon && <div className="spark"><Icon name={icon} size={22} /></div>}
+    </div>
+  )
+}
+
 export function Empty({ icon = 'info', title, hint, action }: { icon?: string; title: string; hint?: string; action?: React.ReactNode }) {
   return (
     <div className="empty">

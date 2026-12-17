@@ -613,3 +613,26 @@ html[data-theme='light'] .seg button.on{background:#0A84FF!important;border-colo
     background:#0A84FF!important;border-color:#0A84FF!important;color:#FFFFFF!important;
     box-shadow:0 8px 20px rgba(10,132,255,.45)!important}
 }
+
+/* ---------- build 11: revenue / profit hero cards (gradient + inner translucent tiles) ---------- */
+.kpi.hero{border:1px solid rgba(255,255,255,.20)!important;color:#fff!important;overflow:hidden;
+  box-shadow:0 14px 34px rgba(10,132,255,.26)}
+.kpi.hero::after{content:'';position:absolute;inset-inline-end:-40px;top:-40px;width:130px;height:130px;border-radius:50%;
+  background:rgba(255,255,255,.10);pointer-events:none}
+.kpi.hero.bl{background:linear-gradient(150deg,#0A84FF 0%,#0A63D8 58%,#5E5CE6 100%)!important}
+.kpi.hero.gr{background:linear-gradient(150deg,#30D158 0%,#17A64A 58%,#0E7C6B 100%)!important}
+.kpi.hero.rd{background:linear-gradient(150deg,#FF453A 0%,#D93025 58%,#B01E5C 100%)!important}
+.kpi.hero small{color:rgba(255,255,255,.88)!important;font-weight:700}
+.kpi.hero b{color:#FFFFFF!important}
+.kpi.hero .spark{color:rgba(255,255,255,.65)!important;opacity:.9}
+.hero-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(62px,1fr));gap:6px;margin-top:9px;position:relative;z-index:1}
+.hero-tiles span{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.24);border-radius:11px;
+  padding:5px 7px;display:flex;flex-direction:column;gap:1px;min-width:0;backdrop-filter:blur(4px)}
+.hero-tiles i{font-style:normal;font-size:10px;color:rgba(255,255,255,.85);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hero-tiles em{font-style:normal;font-size:12.5px;font-weight:800;color:#FFFFFF;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:400px){ .hero-tiles{gap:4px} .hero-tiles em{font-size:11.5px} .hero-tiles i{font-size:9.5px} }
+@media (max-width:480px){
+  .hero-tiles em{font-size:11.5px;letter-spacing:-.2px}
+  .hero-tiles i{font-size:9.5px}
+  .hero-tiles span{padding:4px 6px}
+}
