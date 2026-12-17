@@ -213,10 +213,10 @@ function Shell() {
         <div className="logo" style={{ width: 32, height: 32, borderRadius: 10, display: 'grid', placeItems: 'center', background: 'linear-gradient(180deg,var(--s3),var(--s2))', border: '1px solid var(--line)' }}>
           <AppleLogo size={18} />
         </div>
-        <div style={{ lineHeight: 1.2, minWidth: 0 }}>
-          <b style={{ display: 'block', fontSize: 13.5, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{db.settings.storeName}</b>
-          <small className="mut" style={{ display: 'flex', alignItems: 'center', gap: 5, fontSize: 10, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-            <i className={'sdot ' + syncState(online, queued)} />{current.label}
+        <div className="mtop-titles">
+          <b className="mtop-title">{current.label}</b>
+          <small className="mut mtop-store">
+            <i className={'sdot ' + syncState(online, queued)} />{db.settings.storeName}
           </small>
         </div>
         <div style={{ flex: 1 }} />

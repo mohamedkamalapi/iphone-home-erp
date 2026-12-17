@@ -1,4 +1,5 @@
-const CACHE = 'iphonehome-erp-v4'
+/* build 6 - 2026-12-17 */
+const CACHE = 'iphonehome-erp-v6'
 const CORE = ['./', './index.html', './manifest-v2.webmanifest', './icon-192-v2.png', './icon-512-v2.png']
 
 self.addEventListener('install', (e) => {

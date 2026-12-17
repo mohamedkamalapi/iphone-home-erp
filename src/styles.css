@@ -505,3 +505,18 @@ html[data-theme='light'] .tbl td b,html[data-theme='light'] .row b,html[data-the
 html[data-theme='light'] .tabbar a,html[data-theme='light'] .tabbar button{color:#8A8A92}
 html[data-theme='light'] .tabbar a.on,html[data-theme='light'] .tabbar button.on{color:#0A84FF;font-weight:800}
 html[data-theme='light'] .mtop .mut{color:#7A7A82}
+
+/* ---------- phone: no page title block, stronger active tab ---------- */
+@media (max-width:860px){
+  .top{padding:0;margin-bottom:10px;gap:8px}
+  .top>div:first-child{display:none}
+  .mtop-titles{min-width:0;line-height:1.15}
+  .mtop-title{display:block;font-size:15px;font-weight:800;letter-spacing:.1px;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .mtop-store{display:flex;align-items:center;gap:5px;font-size:10.5px;color:var(--mut);
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
+  .tabbar a.on,.tabbar button.on{background:#0A84FF!important;color:#fff!important;
+    box-shadow:0 8px 20px rgba(10,132,255,.42)}
+  .tabbar a.on svg,.tabbar button.on svg{color:#fff!important;opacity:1}
+  html[data-theme='light'] .tabbar a.on,html[data-theme='light'] .tabbar button.on{color:#fff!important}
+}
