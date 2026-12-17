@@ -186,7 +186,7 @@ export default function NicePickers() {
           ) : <span key={i} />)}
         </div>
         <div className="nice-foot">
-          <span className="mut" style={{ fontSize: 12 }}>المحدد: {toISO(cur)}</span>
+          <span className="mut" style={{ fontSize: 12 }}>المحدد: {fmtDateAr(toISO(cur))}</span>
           <button className="btn btn-p btn-sm" onClick={close}>تم</button>
         </div>
       </div>
