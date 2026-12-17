@@ -566,3 +566,13 @@ html[data-theme='light'] .jevals .down{color:#C2281F}
   .tbl td:last-child{justify-content:space-between;padding-top:3px}
 }
 .je-meta{unicode-bidi:isolate;font-size:11.5px}
+
+/* ---------- date fields look like the app, not the phone ---------- */
+input[type='date'].nice-date-src{display:none!important}
+.nice-dateview{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;height:42px;
+  padding:0 12px;border-radius:12px;border:1px solid var(--line);background:var(--s2);color:var(--tx);
+  font-size:14px;font-family:inherit;cursor:pointer;text-align:start;transition:.15s}
+.nice-dateview:active{background:var(--s3);transform:scale(.995)}
+.nice-dateview svg{color:var(--mut);flex:none}
+.nice-dateview .ph{color:var(--mut)}
+.nice-dateview .nice-dv-text{font-variant-numeric:tabular-nums}

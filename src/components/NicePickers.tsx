@@ -17,6 +17,14 @@ const fromISO = (s: string) => {
   return isNaN(d.getTime()) ? new Date() : d
 }
 
+const CAL_ICON = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3v3m10-3v3M4 8h16M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1Zm4 8h3v3H9v-3Z"/></svg>'
+
+/** 2026-12-17 -> 17/12/2026 (أرقام لاتينية، نفس شكل باقي النظام) */
+export const fmtDateAr = (v: string) => {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(v || '')
+  return m ? `${m[3]}/${m[2]}/${m[1]}` : ''
+}
+
 function fire(el: HTMLInputElement | HTMLSelectElement, value: string) {
   const proto = el instanceof HTMLSelectElement ? window.HTMLSelectElement.prototype : window.HTMLInputElement.prototype
   Object.getOwnPropertyDescriptor(proto, 'value')!.set!.call(el, value)
@@ -31,6 +39,12 @@ export default function NicePickers() {
   const guard = useRef(0)
 
   useEffect(() => {
+    const openDate = (date: HTMLInputElement) => {
+      const dLabel = date.closest('.field')?.querySelector('label')?.textContent?.trim()
+      setSheet({ kind: 'date', el: date, value: date.value || toISO(new Date()), title: date.getAttribute('aria-label') || dLabel || 'اختار التاريخ' })
+      setMonth(fromISO(date.value || toISO(new Date())))
+    }
+
     const open = (target: HTMLElement) => {
       if (window.innerWidth > 900) return false
       const sel = target.closest('select') as HTMLSelectElement | null
@@ -41,14 +55,50 @@ export default function NicePickers() {
         return true
       }
       const date = target.closest('input[type="date"]') as HTMLInputElement | null
-      if (date && !date.disabled) {
-        const dLabel = date.closest('.field')?.querySelector('label')?.textContent?.trim()
-        setSheet({ kind: 'date', el: date, value: date.value || toISO(new Date()), title: date.getAttribute('aria-label') || dLabel || 'اختار التاريخ' })
-        setMonth(fromISO(date.value || toISO(new Date())))
-        return true
-      }
+      if (date && !date.disabled) { openDate(date); return true }
       return false
     }
+
+    // التاريخ على الموبايل بيظهر كزر بشكل التطبيق، مش خانة التاريخ بتاعة المتصفح
+    let decorating = false
+    const decorate = () => {
+      if (decorating) return
+      decorating = true
+      try {
+        if (window.innerWidth > 900) {
+          document.querySelectorAll('input.nice-date-src').forEach((el) => {
+            el.classList.remove('nice-date-src')
+            const nb = el.nextElementSibling as HTMLElement | null
+            if (nb && nb.classList.contains('nice-dateview')) nb.remove()
+          })
+          return
+        }
+        document.querySelectorAll('input[type="date"]').forEach((el) => {
+          const inp = el as HTMLInputElement
+          if (!inp.classList.contains('nice-date-src')) inp.classList.add('nice-date-src')
+          let btn = inp.nextElementSibling as HTMLElement | null
+          if (!btn || !btn.classList.contains('nice-dateview')) {
+            btn = document.createElement('button')
+            btn.type = 'button'
+            btn.className = 'nice-dateview'
+            btn.innerHTML = '<span class="nice-dv-text"></span>' + CAL_ICON
+            inp.insertAdjacentElement('afterend', btn)
+            btn.addEventListener('click', (ev) => { ev.preventDefault(); ev.stopPropagation(); openDate(inp) })
+            inp.addEventListener('input', () => decorate())
+            inp.addEventListener('change', () => decorate())
+          }
+          const t = btn.querySelector('.nice-dv-text') as HTMLElement | null
+          if (t) {
+            const txt = inp.value ? fmtDateAr(inp.value) : 'اختار التاريخ'
+            if (t.textContent !== txt) t.textContent = txt
+            t.classList.toggle('ph', !inp.value)
+          }
+        })
+      } finally { decorating = false }
+    }
+    decorate()
+    const mo = new MutationObserver(() => decorate())
+    mo.observe(document.body, { childList: true, subtree: true })
     const onPointer = (e: Event) => {
       const t = e.target as HTMLElement
       if (!t || !t.closest) return
@@ -57,9 +107,13 @@ export default function NicePickers() {
     }
     document.addEventListener('pointerdown', onPointer, true)
     document.addEventListener('mousedown', onPointer, true)
+    const onResize = () => decorate()
+    window.addEventListener('resize', onResize)
     return () => {
       document.removeEventListener('pointerdown', onPointer, true)
       document.removeEventListener('mousedown', onPointer, true)
+      window.removeEventListener('resize', onResize)
+      mo.disconnect()
     }
   }, [])
 
