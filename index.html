@@ -4,19 +4,38 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="theme-color" content="#1C1C1E" />
-    <title>iPhone Home - نظام إدارة المحل</title>
-    <link rel="manifest" href="./manifest.webmanifest" />
-    <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png" />
-    <link rel="icon" type="image/png" sizes="48x48" href="./favicon-48.png" />
-    <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
-    <link rel="shortcut icon" href="./favicon-32.png" />
-    <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon-180.png" />
-    <link rel="apple-touch-icon" sizes="192x192" href="./icon-192.png" />
+    <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="iPhone Home" />
+    <title>iPhone Home - نظام إدارة المحل</title>
+    <link rel="manifest" href="./manifest-v2.webmanifest?v=2" />
+    <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32-v2.png" />
+    <link rel="icon" type="image/png" sizes="48x48" href="./favicon-48-v2.png" />
+    <link rel="icon" type="image/png" sizes="192x192" href="./icon-192-v2.png" />
+    <link rel="shortcut icon" href="./favicon-32-v2.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon-180-v2.png" />
+    <link rel="apple-touch-icon" sizes="192x192" href="./icon-192-v2.png" />
   </head>
   <body>
     <div id="root"></div>
+    <script>
+      (function () {
+        if (!('serviceWorker' in navigator)) return
+        navigator.serviceWorker.addEventListener('message', function (e) {
+          if (e.data && e.data.type === 'SW_RESET' && !sessionStorage.getItem('sw-reset-done')) {
+            sessionStorage.setItem('sw-reset-done', '1')
+            location.reload()
+          }
+        })
+        navigator.serviceWorker.getRegistrations().then(function (regs) {
+          regs.forEach(function (r) {
+            var url = (r.active && r.active.scriptURL) || (r.waiting && r.waiting.scriptURL) || (r.installing && r.installing.scriptURL) || ''
+            if (url.indexOf('sw-pwa.js') === -1) r.update().catch(function () {})
+          })
+        }).catch(function () {})
+      })()
+    </script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
