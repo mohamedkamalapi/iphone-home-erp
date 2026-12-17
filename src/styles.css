@@ -681,3 +681,47 @@ html[data-theme='light'] .seg button.on{background:#0A84FF!important;color:#FFFF
 /* ---------- build 13d: readable green/red on the light blue surfaces ---------- */
 html[data-theme='light'] .up,html[data-theme='light'] b.up,html[data-theme='light'] span.up{color:#0B8A3C!important}
 html[data-theme='light'] .down,html[data-theme='light'] b.down,html[data-theme='light'] span.down{color:#C42A1C!important}
+
+/* ---------- build 14 (v1.9): cards read clearly light-blue, not white ---------- */
+html[data-theme='light']{
+  --bg:#C9D6EC;
+  --s1:#DEE9FC;
+  --s2:#D6E2F7;
+  --s3:#C4D4EF;
+  --glass:#DEE9FC;
+  --line:rgba(10,132,255,.24);
+}
+html[data-theme='light'] .card{background:#DEE9FC!important;border-color:rgba(10,132,255,.22)!important;
+  box-shadow:0 10px 26px rgba(24,60,120,.10)!important}
+html[data-theme='light'] .kpi.hero{background:linear-gradient(150deg,#0A84FF 0%,#0A63D8 58%,#5E5CE6 100%)!important;border-color:rgba(255,255,255,.22)!important}
+html[data-theme='light'] .kpi.hero.gr{background:linear-gradient(150deg,#30D158 0%,#17A64A 58%,#0E7C6B 100%)!important}
+html[data-theme='light'] .kpi.hero.rd{background:linear-gradient(150deg,#FF453A 0%,#D93025 58%,#B01E5C 100%)!important}
+html[data-theme='light'] .inp,html[data-theme='light'] .sel{background:#EAF1FE!important;border-color:rgba(10,132,255,.22)!important}
+html[data-theme='light'] .chip{background:#E7EFFF!important;color:#2F63B8!important;border-color:rgba(10,132,255,.22)!important}
+html[data-theme='light'] .tbl th{background:#D2E0F8!important}
+html[data-theme='light'] .tbl tr:nth-child(even) td{background:rgba(255,255,255,.35)}
+html[data-theme='light'] .seg{background:#CBDCF8!important;border-color:rgba(10,132,255,.30)!important}
+html[data-theme='light'] .seg button{background:#E9F1FF!important;color:#2F63B8!important;border-color:rgba(10,132,255,.22)!important}
+@media (max-width:860px){
+  html[data-theme='light'] .tabbar{background:linear-gradient(180deg,#E4EDFF,#D2E0F8)!important;border-color:rgba(10,132,255,.28)!important}
+  html[data-theme='light'] .tabbar a:not(.on),html[data-theme='light'] .tabbar button:not(.on){
+    background:rgba(10,132,255,.17)!important;color:#2A5DB0!important;border-color:rgba(10,132,255,.22)!important}
+}
+html[data-theme='light'] .side{background:linear-gradient(180deg,#E7EFFF,#D7E3F8)!important}
+html[data-theme='light'] .drawer{background:linear-gradient(180deg,#E9F1FF,#DAE6FA)!important}
+html[data-theme='light'] .uchip{background:#E7EFFF!important}
+html[data-theme='light'] .mtop{background:linear-gradient(180deg,rgba(233,240,255,.98),rgba(222,233,252,.92))!important}
+
+/* ---------- build 14b: stronger, unmistakable blue cards ---------- */
+html[data-theme='light']{
+  --bg:#BCCEE9;
+  --s1:#D5E2FA;
+  --s2:#CBDAF5;
+  --s3:#BCCFEE;
+  --glass:#D5E2FA;
+}
+html[data-theme='light'] .card{background:#D5E2FA!important;border-color:rgba(10,132,255,.28)!important;
+  box-shadow:0 10px 26px rgba(24,60,120,.14)!important}
+html[data-theme='light'] .seg{background:#C3D5F4!important}
+html[data-theme='light'] .seg button{background:#E4EDFE!important}
+html[data-theme='light'] .tabbar{background:linear-gradient(180deg,#DCE7FC,#C7D8F4)!important}
