@@ -30,6 +30,7 @@ export default function POS() {
   const [refundOpen, setRefundOpen] = useState(false)
   const [holdOpen, setHoldOpen] = useState(false)
   const [shiftOpen, setShiftOpen] = useState(false)
+  const [sheetOpen, setSheetOpen] = useState(false)
   const [countCash, setCountCash] = useState(0)
   const scanRef = useRef<HTMLInputElement>(null)
   const discRef = useRef<HTMLInputElement>(null)
@@ -94,6 +95,7 @@ export default function POS() {
       }]
     })
     setQuery('')
+    if (window.innerWidth <= 860) setSheetOpen(true)
     focusScan()
   }
 
@@ -261,7 +263,13 @@ export default function POS() {
       </PageHead>
 
       <div className="pos">
-        <div className="bill">
+        <div className={'bill' + (sheetOpen ? ' open' : '')}>
+          <div className="sheet-head" onClick={() => setSheetOpen(!sheetOpen)}>
+            <div className="grip" />
+            <span style={{ fontSize: 13, fontWeight: 700 }}>الفاتورة ({cart.length})</span>
+            <b>{money0(total)}</b>
+            <Icon name="chevron" size={16} style={{ transform: sheetOpen ? 'rotate(90deg)' : 'rotate(-90deg)', transition: '.2s' }} />
+          </div>
           <Card title="الفاتورة" extra={<span className="pill">{cart.length} صنف</span>}>
             <div className="lines">
               {cart.map((i) => {
@@ -341,6 +349,16 @@ export default function POS() {
               <button className="btn" onClick={resetCart} disabled={!cart.length} title="إلغاء (Esc)"><Icon name="trash" size={16} /></button>
             </div>
           </Card>
+          <div className="sheet-foot">
+            <div>
+              <small className="mut" style={{ fontSize: 11 }}>الإجمالي</small>
+              <div><b style={{ fontSize: 19 }}>{money0(total)}</b></div>
+            </div>
+            <button className="btn btn-g" disabled={!cart.length}
+              onClick={() => { setPaidCash(total); setPayOpen(true); setSheetOpen(false) }}>
+              <Icon name="card" size={17} /> تحصيل
+            </button>
+          </div>
         </div>
         <div>
           <Card>

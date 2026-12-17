@@ -56,10 +56,31 @@ function useHash() {
 
 export const go = (key: string) => { location.hash = '#/' + key; window.scrollTo({ top: 0 }) }
 
+
+/** On phones every table becomes a card list: copy each header into its cells as data-label. */
+function useTableLabels(dep: unknown) {
+  useEffect(() => {
+    const apply = () => {
+      document.querySelectorAll('table.tbl').forEach((t) => {
+        const heads = Array.from(t.querySelectorAll('thead th')).map((th) => (th.textContent || '').trim())
+        t.querySelectorAll('tbody tr').forEach((tr) => {
+          Array.from(tr.querySelectorAll('td')).forEach((td, i) => {
+            if (!td.getAttribute('data-label') && heads[i]) td.setAttribute('data-label', heads[i])
+          })
+        })
+      })
+    }
+    apply()
+    const id = window.setTimeout(apply, 250)
+    return () => window.clearTimeout(id)
+  }, [dep])
+}
+
 function Shell() {
   const { user, db, toasts, logout, can, online, role, queued } = useStore()
   const route = useHash()
-  const [collapsed, setCollapsed] = useState(false)
+  const { tick } = useStore()
+  useTableLabels(route + ':' + tick)
 
   if (!user) return <Login />
 
