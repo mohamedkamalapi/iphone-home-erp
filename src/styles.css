@@ -533,3 +533,36 @@ html[data-theme='light'] .mtop .mut{color:#7A7A82}
   .kpis{margin-top:14px;margin-bottom:6px}
   .kpis+.card,.card+.card,.split{margin-top:12px}
 }
+
+/* ---------- quick money entry + journal cards + seg fix ---------- */
+.qbar{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 12px}
+.qbtn{height:54px;border-radius:16px;border:1px solid var(--line);background:var(--s2);color:var(--tx);
+  font-weight:800;font-size:12.5px;display:flex;align-items:center;justify-content:center;gap:6px;cursor:pointer;transition:.15s}
+.qbtn:active{transform:scale(.97)}
+.qbtn.in{background:rgba(48,209,88,.14);color:#30D158;border-color:rgba(48,209,88,.42)}
+.qbtn.out{background:rgba(255,159,10,.14);color:#FF9F0A;border-color:rgba(255,159,10,.42)}
+.qbtn.exp{background:rgba(255,69,58,.14);color:#FF453A;border-color:rgba(255,69,58,.42)}
+html[data-theme='light'] .qbtn.in{background:rgba(48,209,88,.12);color:#1B8A3D;border-color:rgba(48,209,88,.45)}
+html[data-theme='light'] .qbtn.out{background:rgba(255,159,10,.12);color:#A96400;border-color:rgba(255,159,10,.45)}
+html[data-theme='light'] .qbtn.exp{background:rgba(255,69,58,.10);color:#C2281F;border-color:rgba(255,69,58,.4)}
+.jelist{display:flex;flex-direction:column;gap:10px}
+.jeitem{background:var(--s2);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+.jehead{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:12.5px;
+  padding-bottom:7px;margin-bottom:6px;border-bottom:1px solid var(--line)}
+.jeline{display:flex;justify-content:space-between;gap:10px;padding:3px 0;font-size:13px}
+.jeacc{color:var(--tx);min-width:0}
+.jevals{display:flex;gap:10px;font-weight:800;white-space:nowrap;font-variant-numeric:tabular-nums}
+.jevals .up{color:#30D158}
+.jevals .down{color:#FF453A}
+html[data-theme='light'] .jevals .up{color:#1B8A3D}
+html[data-theme='light'] .jevals .down{color:#C2281F}
+@media (max-width:860px){
+  /* segmented controls: single line, readable, never overlapping */
+  .seg{width:100%;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-ms-overflow-style:none;flex-wrap:nowrap}
+  .seg::-webkit-scrollbar{display:none}
+  .seg button{white-space:nowrap;flex:0 0 auto;font-size:11.5px;padding:0 9px;height:32px}
+  .actions .seg button{flex:0 0 auto}
+  .tbl td:last-child::before{display:block;content:attr(data-label)}
+  .tbl td:last-child{justify-content:space-between;padding-top:3px}
+}
+.je-meta{unicode-bidi:isolate;font-size:11.5px}

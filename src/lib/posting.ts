@@ -181,3 +181,15 @@ export function postInstallmentPayment(db: DB, installmentId: string, amount: nu
   ])
   audit(db, userId, 'collect', 'installment', ins.id, 'تحصيل قسط بقيمة ' + amount)
 }
+
+/** تسجيل حركة يدوية: وارد (دائن) أو صادر (مدين) — بترحّل حركة على الحساب وقيد يومية مزدوج */
+export function postManualEntry(db: DB, o: { at: string; accountId: string; direction: 'in' | 'out'; amount: number; category: string; note?: string; userId: string }) {
+  const ref = (o.direction === 'in' ? 'RCV-' : 'PAY-') + Math.random().toString(36).slice(2, 7).toUpperCase()
+  tx(db, { at: o.at, accountId: o.accountId, direction: o.direction, amount: o.amount, category: o.category, ref, note: o.note || '', userId: o.userId })
+  je(db, o.at, ref, o.category + (o.note ? ' — ' + o.note : ''), o.direction === 'in'
+    ? [{ account: 'الخزنة / البنوك', debit: o.amount, credit: 0 }, { account: 'إيرادات أخرى', debit: 0, credit: o.amount }]
+    : [{ account: 'مصروفات ومسحوبات', debit: o.amount, credit: 0 }, { account: 'الخزنة / البنوك', debit: 0, credit: o.amount }])
+  const acc = db.accounts.find((a) => a.id === o.accountId)
+  audit(db, o.userId, 'create', 'transaction', ref, `${o.direction === 'in' ? 'وارد' : 'صادر'} ${o.amount} — ${acc ? acc.name : ''}`)
+  return ref
+}

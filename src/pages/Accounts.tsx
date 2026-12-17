@@ -4,7 +4,7 @@ import { Card, Empty, Field, Modal, PageHead, Seg, Tag } from '../components/ui'
 import { Icon } from '../components/icons'
 import { fmtDT, money, money0, num, nowISO, round2, uid, search } from '../lib/format'
 import { accountBalance, totalCash, totalBanks } from '../lib/queries'
-import { audit } from '../lib/posting'
+import { audit, postExpense, postManualEntry } from '../lib/posting'
 import { exportCSV } from '../lib/export'
 
 export default function Accounts() {
@@ -13,6 +13,8 @@ export default function Accounts() {
   const [q, setQ] = useState('')
   const [transfer, setTransfer] = useState<{ from: string; to: string; amount: number; note: string } | null>(null)
   const [newAcc, setNewAcc] = useState<{ name: string; type: 'cash' | 'bank' | 'wallet'; opening: number; provider: string } | null>(null)
+  const [entry, setEntry] = useState<{ direction: 'in' | 'out'; accountId: string; amount: number; category: string; note: string; at: string } | null>(null)
+  const [exp, setExp] = useState<{ categoryId: string; amount: number; accountId: string; note: string; at: string } | null>(null)
 
   const txs = useMemo(() => db.transactions
     .filter((t) => search([t.category, t.ref, t.note, db.accounts.find((a) => a.id === t.accountId)?.name], q))
@@ -38,6 +40,26 @@ export default function Accounts() {
     setNewAcc(null)
   }
 
+  const CATS = ['إيراد آخر', 'رأس مال / إيداع', 'تحصيل من عميل', 'سداد لمورد', 'إيجار', 'كهرباء ومياه', 'مرتبات', 'مصاريف نقل', 'سلفة', 'أخرى']
+
+  const saveEntry = () => {
+    if (!entry || !(entry.amount > 0)) { toast('اكتب مبلغ صحيح', 'err'); return }
+    const at = entry.at ? new Date(entry.at).toISOString() : nowISO()
+    commit((d) => {
+      postManualEntry(d, { at, accountId: entry.accountId, direction: entry.direction, amount: Number(entry.amount), category: entry.category || 'أخرى', note: entry.note, userId: user!.id })
+    })
+    toast(entry.direction === 'in' ? 'تم تسجيل حركة واردة (دائن)' : 'تم تسجيل حركة صادرة (مدين)')
+    setEntry(null)
+  }
+
+  const saveExp = () => {
+    if (!exp || !(exp.amount > 0)) { toast('اكتب مبلغ صحيح', 'err'); return }
+    const e = { id: uid('ex'), at: exp.at ? new Date(exp.at).toISOString() : nowISO(), categoryId: exp.categoryId, amount: Number(exp.amount), accountId: exp.accountId, note: exp.note, userId: user!.id }
+    commit((d) => { d.expenses.push(e); postExpense(d, e) })
+    toast('تم تسجيل المصروف')
+    setExp(null)
+  }
+
   const total = totalCash(db) + totalBanks(db)
 
   return (
@@ -48,6 +70,20 @@ export default function Accounts() {
         ]} />
         {can('accounts', 'c') && <button className="btn btn-p" onClick={() => setTransfer({ from: db.accounts[0]?.id, to: db.accounts[1]?.id, amount: 0, note: '' })}><Icon name="transfer" size={15} /> تحويل</button>}
       </PageHead>
+
+      {can('accounts', 'c') && (
+        <div className="qbar">
+          <button className="qbtn in" onClick={() => setEntry({ direction: 'in', accountId: db.accounts[0]?.id, amount: 0, category: 'إيراد آخر', note: '', at: '' })}>
+            <Icon name="down" size={17} />وارد (دائن)
+          </button>
+          <button className="qbtn out" onClick={() => setEntry({ direction: 'out', accountId: db.accounts[0]?.id, amount: 0, category: 'سداد لمورد', note: '', at: '' })}>
+            <Icon name="up" size={17} />صادر (مدين)
+          </button>
+          <button className="qbtn exp" onClick={() => setExp({ categoryId: db.expenseCategories[0]?.id || '', amount: 0, accountId: db.accounts[0]?.id, note: '', at: '' })}>
+            <Icon name="expenses" size={17} />مصروف
+          </button>
+        </div>
+      )}
 
       {tab === 'accounts' && (
         <>
@@ -120,27 +156,26 @@ export default function Accounts() {
 
       {tab === 'journal' && (
         <Card title="قيود اليومية (مزدوجة)" extra={<span className="pill">كل حركة لها طرفين: مدين = دائن</span>}>
-          <div className="tbl-wrap" style={{ maxHeight: 600 }}>
-            <table className="tbl">
-              <thead><tr><th>التاريخ</th><th>المرجع</th><th>البيان</th><th>الحساب</th><th className="end">مدين</th><th className="end">دائن</th></tr></thead>
-              <tbody>
-                {db.journal.slice(-60).reverse().map((j) => (
-                  <React.Fragment key={j.id}>
-                    {j.lines.map((l, i) => (
-                      <tr key={j.id + i}>
-                        <td>{i === 0 ? fmtDT(j.at) : ''}</td>
-                        <td className="mono">{i === 0 ? j.ref : ''}</td>
-                        <td>{i === 0 ? j.memo : ''}</td>
-                        <td>{l.account}</td>
-                        <td className="end num">{l.debit ? money0(l.debit) : ''}</td>
-                        <td className="end num">{l.credit ? money0(l.credit) : ''}</td>
-                      </tr>
-                    ))}
-                  </React.Fragment>
+          <div className="jelist">
+            {db.journal.slice(-60).reverse().map((j) => (
+              <div className="jeitem" key={j.id}>
+                <div className="jehead">
+                  <b>{j.memo}</b>
+                  <span className="mut mono je-meta" dir="ltr">{j.ref} · {fmtDT(j.at).replace(/[\u200e\u200f]/g, "")}</span>
+                </div>
+                {j.lines.map((l, i) => (
+                  <div className="jeline" key={j.id + i}>
+                    <span className="jeacc">{l.account}</span>
+                    <span className="jevals">
+                      {l.debit ? <span className="up">مدين {money0(l.debit)}</span> : null}
+                      {l.credit ? <span className="down">دائن {money0(l.credit)}</span> : null}
+                    </span>
+                  </div>
                 ))}
-              </tbody>
-            </table>
+              </div>
+            ))}
           </div>
+          {!db.journal.length && <Empty title="مفيش قيود لسه" />}
         </Card>
       )}
 
@@ -208,6 +243,56 @@ export default function Accounts() {
             </Field>
             <Field label="رصيد افتتاحي"><input className="inp num" type="number" value={newAcc.opening} onChange={(e) => setNewAcc({ ...newAcc, opening: Number(e.target.value) })} /></Field>
             <Field label="الجهة"><input className="inp" value={newAcc.provider} onChange={(e) => setNewAcc({ ...newAcc, provider: e.target.value })} /></Field>
+          </div>
+        </Modal>
+      )}
+
+      {entry && (
+        <Modal title={entry.direction === 'in' ? 'تسجيل حركة واردة (دائن)' : 'تسجيل حركة صادرة (مدين)'} onClose={() => setEntry(null)} footer={
+          <>
+            <button className="btn btn-p" onClick={saveEntry}>حفظ الحركة</button>
+            <button className="btn" onClick={() => setEntry(null)}>إلغاء</button>
+          </>
+        }>
+          <div className="form">
+            <Field label="الحساب">
+              <select className="sel" value={entry.accountId} onChange={(e) => setEntry({ ...entry, accountId: e.target.value })}>
+                {db.accounts.map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}
+              </select>
+            </Field>
+            <Field label="المبلغ"><input className="inp num" type="number" inputMode="decimal" value={entry.amount || ''} onChange={(e) => setEntry({ ...entry, amount: Number(e.target.value) })} /></Field>
+            <Field label="البيان / التصنيف">
+              <select className="sel" value={entry.category} onChange={(e) => setEntry({ ...entry, category: e.target.value })}>
+                {CATS.map((c) => <option key={c} value={c}>{c}</option>)}
+              </select>
+            </Field>
+            <Field label="التاريخ"><input className="inp" type="date" value={entry.at} onChange={(e) => setEntry({ ...entry, at: e.target.value })} /></Field>
+            <Field label="ملاحظة" full><input className="inp" placeholder="تفاصيل الحركة" value={entry.note} onChange={(e) => setEntry({ ...entry, note: e.target.value })} /></Field>
+          </div>
+        </Modal>
+      )}
+
+      {exp && (
+        <Modal title="تسجيل مصروف" onClose={() => setExp(null)} footer={
+          <>
+            <button className="btn btn-p" onClick={saveExp}>حفظ المصروف</button>
+            <button className="btn" onClick={() => setExp(null)}>إلغاء</button>
+          </>
+        }>
+          <div className="form">
+            <Field label="بند المصروف">
+              <select className="sel" value={exp.categoryId} onChange={(e) => setExp({ ...exp, categoryId: e.target.value })}>
+                {db.expenseCategories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+              </select>
+            </Field>
+            <Field label="المبلغ"><input className="inp num" type="number" inputMode="decimal" value={exp.amount || ''} onChange={(e) => setExp({ ...exp, amount: Number(e.target.value) })} /></Field>
+            <Field label="من حساب">
+              <select className="sel" value={exp.accountId} onChange={(e) => setExp({ ...exp, accountId: e.target.value })}>
+                {db.accounts.map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}
+              </select>
+            </Field>
+            <Field label="التاريخ"><input className="inp" type="date" value={exp.at} onChange={(e) => setExp({ ...exp, at: e.target.value })} /></Field>
+            <Field label="ملاحظة" full><input className="inp" value={exp.note} onChange={(e) => setExp({ ...exp, note: e.target.value })} /></Field>
           </div>
         </Modal>
       )}
