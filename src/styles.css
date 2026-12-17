@@ -312,7 +312,9 @@ html[data-theme='light'] .kcol{background:rgba(0,0,0,.02)}
     transform:translateY(calc(100% - 74px));transition:transform .24s ease;
   }
   .bill.open{transform:translateY(0)}
-  .bill>.card{flex:1;min-height:0;display:flex;flex-direction:column;background:transparent;border:0;box-shadow:none;padding:6px 2px 0;border-radius:0}
+  .bill>.card{flex:1;min-height:0;display:flex;flex-direction:column;background:transparent;border:0;box-shadow:none;padding:0 2px;border-radius:0}
+  .bill>.card>div:first-child{display:none}
+  .bill-actions{display:none!important}
   .bill .lines{flex:1;max-height:none;overflow:auto}
   .sheet-head{position:relative;display:flex;align-items:center;justify-content:space-between;gap:8px;height:74px;flex:0 0 74px;cursor:pointer;padding:12px 4px 0}
   .sheet-head .grip{position:absolute;top:7px;inset-inline:0;margin:auto;width:44px;height:4px;border-radius:4px;background:var(--s3)}

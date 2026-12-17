@@ -341,7 +341,7 @@ export default function POS() {
             </div>
             <input className="inp" style={{ marginTop: 6 }} placeholder="ملاحظات على الفاتورة" value={notes} onChange={(e) => setNotes(e.target.value)} />
 
-            <div style={{ display: 'flex', gap: 6, marginTop: 10 }}>
+            <div className="bill-actions" style={{ display: 'flex', gap: 6, marginTop: 10 }}>
               <button className="btn btn-g" style={{ flex: 1, height: 46, justifyContent: 'center', fontSize: 15 }} disabled={!cart.length} onClick={() => { setPaidCash(total); setPayOpen(true) }}>
                 <Icon name="card" size={17} /> تحصيل (F2)
               </button>
@@ -350,7 +350,9 @@ export default function POS() {
             </div>
           </Card>
           <div className="sheet-foot">
-            <div>
+            <button className="btn btn-ico" onClick={holdInvoice} disabled={!cart.length} title="تعليق الفاتورة"><Icon name="clock" size={16} /></button>
+            <button className="btn btn-ico" onClick={resetCart} disabled={!cart.length} title="إلغاء"><Icon name="trash" size={16} /></button>
+            <div style={{ flex: 1, textAlign: 'start', lineHeight: 1.2 }}>
               <small className="mut" style={{ fontSize: 11 }}>الإجمالي</small>
               <div><b style={{ fontSize: 19 }}>{money0(total)}</b></div>
             </div>
