@@ -1,5 +1,5 @@
-/* build 15 - 2026-12-18 */
-const CACHE = 'iphonehome-erp-v15'
+/* build 16 - 2026-12-18 */
+const CACHE = 'iphonehome-erp-v16'
 const CORE = ['./', './index.html', './manifest-v2.webmanifest', './icon-192-v2.png', './icon-512-v2.png']
 
 self.addEventListener('install', (e) => {

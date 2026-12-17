@@ -15,7 +15,7 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
         const url = (r.active && r.active.scriptURL) || (r.waiting && r.waiting.scriptURL) || (r.installing && r.installing.scriptURL) || ''
         if (url.indexOf('sw-pwa.js') === -1) await r.unregister()
       }
-      const reg = await navigator.serviceWorker.register(new URL('sw-pwa.js?v=15', document.baseURI).href, { updateViaCache: 'none' })
+      const reg = await navigator.serviceWorker.register(new URL('sw-pwa.js?v=16', document.baseURI).href, { updateViaCache: 'none' })
       reg.update().catch(() => {})
       const activate = (w: ServiceWorker | null) => { if (w) w.postMessage('SKIP_WAITING') }
       activate(reg.waiting)

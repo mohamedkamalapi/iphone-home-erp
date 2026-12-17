@@ -645,3 +645,11 @@ html[data-theme='light'] .seg button.on{background:#0A84FF!important;border-colo
   .actions .seg{width:100%!important}
 }
 
+
+/* ---------- build 16 (v2.0): dashboard number cards take the tab blue (nothing else changes) ---------- */
+html[data-theme='light'] .kpis .kpi:not(.hero){background:#E1EBFF!important;border-color:rgba(10,132,255,.30)!important}
+html[data-theme='light'] .kpis .kpi:not(.hero) small{color:#3D6CB4!important}
+html[data-theme='light'] .kpis .kpi:not(.hero) b{color:#0B2E63!important}
+html[data-theme='light'] .kpis .kpi:not(.hero) .spark{color:#5C8ED8!important;opacity:.85}
+html[data-theme='light'] .kpis .kpi:not(.hero) .up{color:#0B7A34!important}
+html[data-theme='light'] .kpis .kpi:not(.hero) .down{color:#B8261A!important}

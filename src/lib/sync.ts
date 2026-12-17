@@ -1,7 +1,7 @@
 import { fmtTime } from './format'
 
 /** نسخة التطبيق الظاهرة في الواجهة */
-export const APP_VERSION = '1.9'
+export const APP_VERSION = '2.0'
 
 export const SAVED_KEY = 'iphonehome.erp.savedAt'
 
