@@ -636,3 +636,48 @@ html[data-theme='light'] .seg button.on{background:#0A84FF!important;border-colo
   .hero-tiles i{font-size:9.5px}
   .hero-tiles span{padding:4px 6px}
 }
+
+/* ---------- build 12: section/period tab strips fill the full width evenly ---------- */
+@media (max-width:860px){
+  .seg{display:flex!important;width:100%!important;max-width:100%!important}
+  .seg button{flex:1 1 0!important;min-width:0!important;text-align:center;justify-content:center;
+    padding-inline:4px!important;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .actions .seg{width:100%!important}
+}
+
+/* ---------- build 13: light theme surfaces take the soft blue tint (no plain white cards) ---------- */
+html[data-theme='light']{
+  --bg:#E9EEF9;
+  --s1:#F5F9FF;
+  --s2:#EAF1FE;
+  --s3:#DDE7F8;
+  --glass:rgba(245,249,255,.95);
+  --line:rgba(10,132,255,.14);
+}
+html[data-theme='light'] .card{background:var(--glass);border-color:var(--line)}
+html[data-theme='light'] .uchip{background:var(--s1)!important;border-color:var(--line)!important}
+html[data-theme='light'] .side{background:linear-gradient(180deg,rgba(247,250,255,.96),rgba(233,240,251,.96))}
+html[data-theme='light'] .drawer{background:linear-gradient(180deg,#F7FAFF,#EAF1FC)}
+html[data-theme='light'] .tbl th{background:#E7EFFD}
+html[data-theme='light'] .inp,html[data-theme='light'] .sel,html[data-theme='light'] .chip{background:#F1F6FF}
+
+/* ---------- build 13b: make the tint actually read as blue (cards = light blue, page slightly deeper) ---------- */
+html[data-theme='light']{
+  --bg:#DCE5F5;
+  --s1:#E8EFFF;
+  --s2:#E2EBFC;
+  --s3:#D2DFF3;
+  --glass:rgba(230,238,255,.96);
+  --line:rgba(10,132,255,.18);
+}
+html[data-theme='light'] body{background-image:radial-gradient(1200px 600px at 80% -10%, rgba(10,132,255,.12), transparent 60%),
+  radial-gradient(900px 500px at 10% 110%, rgba(94,92,230,.10), transparent 60%)}
+
+/* ---------- build 13c: keep active chips/pays readable after the surface tint ---------- */
+html[data-theme='light'] .chip.on{background:#0A84FF!important;border-color:#0A84FF!important;color:#FFFFFF!important}
+html[data-theme='light'] .pay.on{background:rgba(10,132,255,.18)!important;border-color:#0A84FF!important;color:#0B5FD0!important}
+html[data-theme='light'] .seg button.on{background:#0A84FF!important;color:#FFFFFF!important}
+
+/* ---------- build 13d: readable green/red on the light blue surfaces ---------- */
+html[data-theme='light'] .up,html[data-theme='light'] b.up,html[data-theme='light'] span.up{color:#0B8A3C!important}
+html[data-theme='light'] .down,html[data-theme='light'] b.down,html[data-theme='light'] span.down{color:#C42A1C!important}
