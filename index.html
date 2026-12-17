@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="ar" dir="rtl" data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <script>
+      /* apply saved theme before first paint (no flash, default = light) */
+      (function () {
+        var t = 'light'
+        try {
+          var raw = localStorage.getItem('iphonehome.erp.db.v3')
+          var fromDb = null
+          if (raw) {
+            var d = JSON.parse(raw)
+            var s = d && d.settings && d.settings.theme
+            if (s === 'dark' || s === 'light') fromDb = s
+            else if (s === 'auto') fromDb = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
+          }
+          var saved = localStorage.getItem('iphonehome.erp.theme')
+          if (fromDb) t = fromDb
+          else if (saved === 'dark' || saved === 'light') t = saved
+        } catch (e) {}
+        document.documentElement.setAttribute('data-theme', t)
+        var m = document.querySelector('meta[name="theme-color"]')
+        if (m) m.setAttribute('content', t === 'dark' ? '#0B0B0D' : '#EDEEF2')
+      })()
+    </script>
+    <meta name="theme-color" content="#1C1C1E" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="iPhone Home" />
+    <title>iPhone Home - نظام إدارة المحل</title>
+    <link rel="manifest" href="./manifest-v2.webmanifest?v=2" />
+    <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32-v2.png" />
+    <link rel="icon" type="image/png" sizes="48x48" href="./favicon-48-v2.png" />
+    <link rel="icon" type="image/png" sizes="192x192" href="./icon-192-v2.png" />
+    <link rel="shortcut icon" href="./favicon-32-v2.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon-180-v2.png" />
+    <link rel="apple-touch-icon" sizes="192x192" href="./icon-192-v2.png" />
+    <script type="module" crossorigin src="./assets/index-mNwJSOkM.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-DdbxRTXx.css">
+  </head>
+  <body>
+    <div id="root"></div>
+    <script>
+      (function () {
+        if (!('serviceWorker' in navigator)) return
+        navigator.serviceWorker.addEventListener('message', function (e) {
+          if (e.data && e.data.type === 'SW_RESET' && !sessionStorage.getItem('sw-reset-done')) {
+            sessionStorage.setItem('sw-reset-done', '1')
+            location.reload()
+          }
+        })
+        navigator.serviceWorker.getRegistrations().then(function (regs) {
+          regs.forEach(function (r) {
+            var url = (r.active && r.active.scriptURL) || (r.waiting && r.waiting.scriptURL) || (r.installing && r.installing.scriptURL) || ''
+            if (url.indexOf('sw-pwa.js') === -1) r.update().catch(function () {})
+          })
+        }).catch(function () {})
+      })()
+    </script>
+  </body>
+</html>
