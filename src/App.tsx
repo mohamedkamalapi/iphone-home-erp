@@ -280,7 +280,7 @@ function Shell() {
             </a>
           )
         })}
-        <button type="button" className={menu ? 'on' : ''} onClick={() => setMenu(true)} aria-label="كل الأقسام">
+        <button type="button" className={menu || !tabs.includes(route) ? 'on' : ''} onClick={() => setMenu(true)} aria-label="كل الأقسام">
           <Icon name="menu" size={20} />المزيد
         </button>
       </nav>

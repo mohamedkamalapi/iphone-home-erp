@@ -488,8 +488,20 @@ html[data-theme='light'] .uchip{background:#fff}
   .uchip{margin-top:6px}
 }
 
-/* desktop sidebar: pin the account + version block, scroll only the nav */
-.side{display:flex;flex-direction:column;overflow:hidden}
-.side .nav{flex:1;min-height:0;overflow:auto;padding-bottom:4px}
-.side .brand,.side .hr,.side>.syncrow,.side>.uchip{flex:none}
+/* desktop sidebar: pin the account + version block, scroll only the nav (desktop only) */
+@media (min-width:861px){
+  .side{display:flex;flex-direction:column;overflow:hidden}
+  .side .nav{flex:1;min-height:0;overflow:auto;padding-bottom:4px}
+  .side .brand,.side .hr,.side>.syncrow,.side>.uchip{flex:none}
+}
 .side .nav{-webkit-mask-image:linear-gradient(180deg,transparent 0,#000 10px,#000 calc(100% - 14px),transparent 100%);mask-image:linear-gradient(180deg,transparent 0,#000 10px,#000 calc(100% - 14px),transparent 100%)}
+
+/* ---------- light theme polish: softer text, lighter weights, blue active tab ---------- */
+html[data-theme='light']{--tx:#2B2B31;--mut:#6C6C74}
+html[data-theme='light'] b,html[data-theme='light'] strong,html[data-theme='light'] .top h1,
+html[data-theme='light'] .kpi b,html[data-theme='light'] .card h3,html[data-theme='light'] .tbl th,
+html[data-theme='light'] .brand b,html[data-theme='light'] .umeta b,html[data-theme='light'] .dnav a.on{font-weight:700}
+html[data-theme='light'] .tbl td b,html[data-theme='light'] .row b,html[data-theme='light'] .num{font-weight:600}
+html[data-theme='light'] .tabbar a,html[data-theme='light'] .tabbar button{color:#8A8A92}
+html[data-theme='light'] .tabbar a.on,html[data-theme='light'] .tabbar button.on{color:#0A84FF;font-weight:800}
+html[data-theme='light'] .mtop .mut{color:#7A7A82}
