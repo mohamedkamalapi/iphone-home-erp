@@ -53,3 +53,61 @@ export function installDismissed(): boolean {
 export function dismissInstall() {
   try { localStorage.setItem(DISMISS_KEY, String(Date.now())) } catch {}
 }
+
+/** هل إحنا جوه متصفح تطبيق (واتساب/فيسبوك/انستجرام) اللي مش بيعمل تثبيت؟ */
+export function isInAppBrowser(): boolean {
+  const ua = navigator.userAgent || ''
+  return /FBAN|FBAV|Instagram|WhatsApp|Twitter|Line\//i.test(ua)
+}
+
+export function isAndroid(): boolean {
+  return /android/i.test(navigator.userAgent || '')
+}
+
+export function isDesktop(): boolean {
+  const ua = navigator.userAgent || ''
+  return !/android|iphone|ipad|ipod|mobile/i.test(ua)
+}
+
+/** الخطوات الصح حسب الجهاز — بتظهر لما المتصفح ميديش رسالة تثبيت */
+export function installSteps(): { kind: 'ios' | 'android' | 'desktop' | 'other'; steps: string[]; note: string } {
+  if (isIOS()) {
+    return {
+      kind: 'ios',
+      steps: [
+        'افتح اللينك في Safari (مش من جوه واتساب أو كروم).',
+        'دوس زرار المشاركة تحت في النص (المربع اللي فيه سهم لفوق).',
+        'انزل في القايمة واختار «إضافة إلى الشاشة الرئيسية».',
+        'اكتب الاسم اللي يعجبك ودوس «إضافة» — الأيقونة هتظهر على الشاشة.',
+      ],
+      note: 'لازم Safari، لأن كروم على الآيفون مش بيعمل الإضافة دي.',
+    }
+  }
+  if (isAndroid()) {
+    return {
+      kind: 'android',
+      steps: [
+        'من كروم، دوس على النقط التلاتة ⋮ فوق على اليمين.',
+        'اختار «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».',
+        'دوس «تثبيت» — الأيقونة هتظهر مع تطبيقاتك.',
+      ],
+      note: 'لو مش لاقي الاختيار، اتأكد إن اللينك مفتوح في كروم مش جوه واتساب.',
+    }
+  }
+  if (isDesktop()) {
+    return {
+      kind: 'desktop',
+      steps: [
+        'دوس على أيقونة التثبيت (شكل شاشة صغيرة أو +) في شريط العنوان فوق.',
+        'أو من قايمة المتصفح ⋮ اختار «تثبيت iPhone Home».',
+        'دوس «تثبيت» — التطبيق هيفتح في نافذة لوحده.',
+      ],
+      note: 'على الآيفون الخطوات مختلفة: افتح اللينك في Safari ثم مشاركة ← إضافة إلى الشاشة الرئيسية.',
+    }
+  }
+  return {
+    kind: 'other',
+    steps: ['من قايمة المتصفح اختار «إضافة إلى الشاشة الرئيسية» أو «تثبيت».'],
+    note: '',
+  }
+}

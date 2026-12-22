@@ -6,6 +6,7 @@ import { uid } from '../lib/format'
 import { downloadBlob } from '../lib/export'
 import { audit } from '../lib/posting'
 import { isStandalone, triggerInstall } from '../lib/install'
+import InstallSheet from '../components/InstallSheet'
 
 export default function Settings() {
   const { db, commit, user, toast, resetDemo, exportJSON, importJSON } = useStore()
@@ -33,7 +34,7 @@ export default function Settings() {
     const r = await triggerInstall()
     if (r === 'prompted') toast('اتفضل ثبّت التطبيق من الرسالة اللي ظهرت')
     else if (r === 'installed') toast('التطبيق متثبت بالفعل على الجهاز')
-    else setInstSteps(true)
+    else setInstSteps(true)   // the sheet below shows the steps for this device
   }
 
   const backup = () => {
@@ -150,13 +151,7 @@ export default function Settings() {
             <Icon name="download" size={14} /> {isStandalone() ? 'متثبت' : 'تحميل التطبيق'}
           </button>
         </div>
-        {instSteps && (
-          <div className="mut" style={{ fontSize: 12, marginTop: 10, lineHeight: 1.9 }}>
-            على الآيفون (Safari): زرار المشاركة ← «إضافة إلى الشاشة الرئيسية» ← إضافة.
-            <br />
-            على أندرويد (Chrome): قائمة ⋮ ← «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».
-          </div>
-        )}
+        {instSteps && <InstallSheet onClose={() => setInstSteps(false)} />}
       </Card>
 
       <Card title="النسخ الاحتياطي والبيانات">

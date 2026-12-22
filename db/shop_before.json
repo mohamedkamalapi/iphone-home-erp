@@ -1,0 +1,118 @@
+[
+ {
+  "coll": "accounts",
+  "n": 4
+ },
+ {
+  "coll": "audit",
+  "n": 66
+ },
+ {
+  "coll": "branches",
+  "n": 2
+ },
+ {
+  "coll": "brands",
+  "n": 8
+ },
+ {
+  "coll": "categories",
+  "n": 17
+ },
+ {
+  "coll": "counters",
+  "n": 0
+ },
+ {
+  "coll": "customers",
+  "n": 7
+ },
+ {
+  "coll": "employees",
+  "n": 4
+ },
+ {
+  "coll": "expenseCategories",
+  "n": 11
+ },
+ {
+  "coll": "expenses",
+  "n": 11
+ },
+ {
+  "coll": "imeis",
+  "n": 260
+ },
+ {
+  "coll": "installments",
+  "n": 12
+ },
+ {
+  "coll": "journal",
+  "n": 60
+ },
+ {
+  "coll": "movements",
+  "n": 310
+ },
+ {
+  "coll": "plans",
+  "n": 1
+ },
+ {
+  "coll": "products",
+  "n": 150
+ },
+ {
+  "coll": "purchaseReturns",
+  "n": 0
+ },
+ {
+  "coll": "purchases",
+  "n": 4
+ },
+ {
+  "coll": "repairs",
+  "n": 9
+ },
+ {
+  "coll": "roles",
+  "n": 0
+ },
+ {
+  "coll": "salaries",
+  "n": 4
+ },
+ {
+  "coll": "sales",
+  "n": 41
+ },
+ {
+  "coll": "settings",
+  "n": 0
+ },
+ {
+  "coll": "shifts",
+  "n": 3
+ },
+ {
+  "coll": "supplierPayments",
+  "n": 0
+ },
+ {
+  "coll": "suppliers",
+  "n": 5
+ },
+ {
+  "coll": "transactions",
+  "n": 57
+ },
+ {
+  "coll": "users",
+  "n": 5
+ },
+ {
+  "coll": "variants",
+  "n": 230
+ }
+]

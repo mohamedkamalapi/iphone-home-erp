@@ -1,12 +1,13 @@
 import React, { useEffect, useState } from 'react'
 import { AppleLogo, Icon } from './icons'
 import { dismissInstall, installDismissed, isIOS, isStandalone, promptAvailable, triggerInstall } from '../lib/install'
+import InstallSheet from './InstallSheet'
 
 /** floating invite at the top of the page: install the app on the home screen */
 export default function InstallBanner() {
   const [show, setShow] = useState(false)
   const [canPrompt, setCanPrompt] = useState(false)
-  const [steps, setSteps] = useState(false)
+  const [sheet, setSheet] = useState(false)
 
   useEffect(() => {
     if (isStandalone() || installDismissed()) return
@@ -24,7 +25,7 @@ export default function InstallBanner() {
   const act = async () => {
     const r = await triggerInstall()
     if (r === 'prompted' || r === 'installed') { dismissInstall(); setShow(false) }
-    else setSteps(true)
+    else setSheet(true)   // no native prompt -> always show the real steps
   }
 
   return (
@@ -33,15 +34,18 @@ export default function InstallBanner() {
       <div className="ihb-txt">
         <b>ثبّت التطبيق على شاشتك</b>
         <span>
-          {steps || (isIOS() && !canPrompt)
-            ? 'من Safari: زرار المشاركة ← «إضافة إلى الشاشة الرئيسية» — يفتح بعدها زي أي تطبيق.'
-            : 'دوس «تحميل التطبيق» وهيظهر على الشاشة الرئيسية.'}
+          {canPrompt
+            ? 'دوس «تحميل التطبيق» وهيظهر على الشاشة الرئيسية.'
+            : isIOS()
+              ? 'من Safari: مشاركة ← «إضافة إلى الشاشة الرئيسية» — دوس «الخطوات» لو حابب التفاصيل.'
+              : 'دوس «تحميل التطبيق» وهيظهرلك خطوات التثبيت على جهازك.'}
         </span>
       </div>
       <button type="button" className="btn btn-p btn-sm ihb-go" onClick={act}>
-        <Icon name="download" size={14} /> {steps || (isIOS() && !canPrompt) ? 'تمام' : 'تحميل التطبيق'}
+        <Icon name="download" size={14} /> {canPrompt ? 'تحميل التطبيق' : isIOS() ? 'خطوات التثبيت' : 'تحميل التطبيق'}
       </button>
       <button type="button" className="btn btn-ico btn-sm ihb-x" onClick={close} aria-label="إغلاق"><Icon name="close" size={14} /></button>
+      {sheet && <InstallSheet onClose={() => { setSheet(false); dismissInstall(); setShow(false) }} />}
     </div>
   )
 }
