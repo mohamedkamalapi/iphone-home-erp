@@ -5,7 +5,7 @@ import { Icon } from '../components/icons'
 import { uid } from '../lib/format'
 import { downloadBlob } from '../lib/export'
 import { audit } from '../lib/posting'
-import { isStandalone, triggerInstall } from '../lib/install'
+import { isStandalone, promptAvailable, triggerInstall } from '../lib/install'
 import InstallSheet from '../components/InstallSheet'
 
 export default function Settings() {
@@ -31,6 +31,7 @@ export default function Settings() {
   }
 
   const installApp = async () => {
+    if (!promptAvailable()) { setInstSteps(true); return }
     const r = await triggerInstall()
     if (r === 'accepted') toast('اتفضل ثبّت التطبيق من الرسالة اللي ظهرت')
     else if (r === 'installed') toast('التطبيق متثبت بالفعل على الجهاز')

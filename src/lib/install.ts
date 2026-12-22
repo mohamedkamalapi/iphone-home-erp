@@ -39,7 +39,11 @@ export async function triggerInstall(): Promise<'accepted' | 'dismissed' | 'step
     let outcome: string = 'dismissed'
     try {
       ev.prompt()
-      const choice = await (ev.userChoice || Promise.resolve(null)).catch(() => null)
+      // some browsers never resolve userChoice (the sheet is suppressed) -> never hang
+      const choice: any = await Promise.race([
+        (ev.userChoice || Promise.resolve(null)).catch(() => null),
+        new Promise((res) => setTimeout(() => res(null), 1500)),
+      ])
       outcome = (choice && choice.outcome) || 'dismissed'
     } catch { outcome = 'dismissed' }
     deferred = null

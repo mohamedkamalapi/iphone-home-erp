@@ -23,6 +23,7 @@ export default function InstallBanner() {
   const close = () => { dismissInstall(); setShow(false) }
 
   const act = async () => {
+    if (!promptAvailable()) { setSheet(true); return }   // no native prompt: show the steps at once
     const r = await triggerInstall()
     if (r === 'accepted' || r === 'installed') { dismissInstall(); setShow(false) }
     else setSheet(true)   // no prompt, or the prompt was closed -> always show the real steps
