@@ -1,0 +1,17 @@
+{
+ "audit_log": 0,
+ "categories": 21,
+ "doc_counters": 1,
+ "document_lines": 300,
+ "documents": 1,
+ "items": 342,
+ "production_sections": 4,
+ "profiles": 4,
+ "return_reasons": 4,
+ "settings": 1,
+ "stock_movements": 300,
+ "suppliers": 6,
+ "units": 4,
+ "user_permissions": 36,
+ "waste_reasons": 5
+}

@@ -18,18 +18,16 @@ export default function Login() {
   const [err, setErr] = useState('')
   const [busy, setBusy] = useState(false)
 
-  const submit = (e: React.FormEvent) => {
+  const submit = async (e: React.FormEvent) => {
     e.preventDefault()
     setErr('')
     if (!email.includes('@')) return setErr('اكتب بريد إلكتروني صحيح')
     if (password.length < 5) return setErr('كلمة المرور قصيرة')
     setBusy(true)
-    setTimeout(() => {
-      const r = login(email, password)
-      setBusy(false)
-      if (!r.ok) setErr(r.error || 'فشل الدخول')
-      else toast('أهلًا بيك في ' + db.settings.storeName)
-    }, 220)
+    const r = await login(email, password)
+    setBusy(false)
+    if (!r.ok) setErr(r.error || 'فشل الدخول')
+    else toast('أهلًا بيك في ' + db.settings.storeName)
   }
 
   return (

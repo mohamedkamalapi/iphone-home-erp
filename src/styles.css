@@ -581,15 +581,15 @@ input[type='date'].nice-date-src{display:none!important}
 html{background:#EDEEF2}
 html[data-theme='dark']{background:#0B0B0D}
 
-.seg{background:#E1EBFF!important;border:1px solid rgba(10,132,255,.28)!important;border-radius:14px!important;padding:4px!important;gap:4px!important}
-.seg button{background:#F2F7FF!important;border:1px solid rgba(10,132,255,.18)!important;color:#2F63B8!important;
+.seg{background:#E9F3FF!important;border:1px solid rgba(79,163,242,.30)!important;border-radius:14px!important;padding:4px!important;gap:4px!important}
+.seg button{background:#F6FAFF!important;border:1px solid rgba(79,163,242,.20)!important;color:#3C74C4!important;
   border-radius:11px!important;font-weight:800!important}
-html[data-theme='light'] .seg button{background:#F2F7FF!important;color:#2F63B8!important}
-.seg button.on{background:#0A84FF!important;border-color:#0A84FF!important;color:#FFFFFF!important;
-  box-shadow:0 6px 16px rgba(10,132,255,.35)!important}
-html[data-theme='dark'] .seg{background:rgba(10,132,255,.16)!important;border-color:rgba(10,132,255,.36)!important}
-html[data-theme='dark'] .seg button{background:rgba(10,132,255,.22)!important;border-color:rgba(10,132,255,.32)!important;color:#9EC8FF!important}
-html[data-theme='dark'] .seg button.on{background:#0A84FF!important;border-color:#0A84FF!important;color:#FFFFFF!important}
+html[data-theme='light'] .seg button{background:#F6FAFF!important;color:#3C74C4!important}
+.seg button.on{background:#4FA3F2!important;border-color:#4FA3F2!important;color:#FFFFFF!important;
+  box-shadow:0 6px 16px rgba(79,163,242,.32)!important}
+html[data-theme='dark'] .seg{background:rgba(79,163,242,.18)!important;border-color:rgba(79,163,242,.38)!important}
+html[data-theme='dark'] .seg button{background:rgba(79,163,242,.24)!important;border-color:rgba(79,163,242,.34)!important;color:#B6D6FF!important}
+html[data-theme='dark'] .seg button.on{background:#4FA3F2!important;border-color:#4FA3F2!important;color:#FFFFFF!important}
 
 @media (max-width:860px){
   .tabbar{background:linear-gradient(180deg,#F4F8FF,#E5EDFC)!important;border:1px solid rgba(10,132,255,.24)!important;

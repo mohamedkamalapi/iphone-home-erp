@@ -1,17 +1,20 @@
 import { fmtTime } from './format'
 
 /** نسخة التطبيق الظاهرة في الواجهة */
-export const APP_VERSION = '2.0'
+export const APP_VERSION = '2.1'
 
 export const SAVED_KEY = 'iphonehome.erp.savedAt'
 
 export type SyncState = 'synced' | 'syncing' | 'local' | 'offline'
 
-/** هل فيه سيرفر سحابي مربوط؟ (يتحدد من متغير البيئة أو من إعداد محفوظ) */
+/** هل الجهاز داخل على السيرفر السحابي دلوقتي؟ */
+let linked = false
+export function setCloudLinked(v: boolean) { linked = v }
+
 export function cloudConfigured(): boolean {
   try {
     const env = (import.meta as any).env || {}
-    if (env.VITE_SUPABASE_URL) return true
+    if (env.VITE_SUPABASE_URL || linked) return true
     return !!localStorage.getItem('iphonehome.erp.cloud.url')
   } catch { return false }
 }
