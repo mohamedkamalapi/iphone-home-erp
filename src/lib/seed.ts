@@ -60,10 +60,6 @@ export const ROLE_DEFS: Record<Role, RoleDef> = {
 
 const USERS: User[] = [
   { id: 'u-owner', name: 'أحمد رجب', email: 'ahmed@iphonehome.eg', password: 'owner123', role: 'owner', phone: '0100 123 4567', active: true, branchId: 'b-1', createdAt: nowISO() },
-  { id: 'u-manager', name: 'منى عبد الله', email: 'mona@iphonehome.eg', password: 'manager123', role: 'manager', phone: '0101 222 3344', active: true, branchId: 'b-1', createdAt: nowISO() },
-  { id: 'u-cashier', name: 'كريم سيد', email: 'kareem@iphonehome.eg', password: 'cashier123', role: 'cashier', phone: '0112 345 6789', active: true, branchId: 'b-1', createdAt: nowISO() },
-  { id: 'u-tech', name: 'طارق فتحي', email: 'tarek@iphonehome.eg', password: 'tech123', role: 'technician', phone: '0128 998 7766', active: true, branchId: 'b-1', createdAt: nowISO() },
-  { id: 'u-acc', name: 'هالة منير', email: 'hala@iphonehome.eg', password: 'acc123', role: 'accountant', phone: '0106 445 5667', active: true, branchId: 'b-1', createdAt: nowISO() },
 ]
 
 type PhoneDef = [string, string, number, string[], string[]]

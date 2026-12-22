@@ -3,18 +3,10 @@ import { useStore } from '../state/store'
 import { AppleLogo, Icon } from '../components/icons'
 import { Field } from '../components/ui'
 
-const DEMO = [
-  ['ahmed@iphonehome.eg', 'owner123', 'صاحب المحل'],
-  ['mona@iphonehome.eg', 'manager123', 'مدير'],
-  ['kareem@iphonehome.eg', 'cashier123', 'كاشير'],
-  ['tarek@iphonehome.eg', 'tech123', 'فني صيانة'],
-  ['hala@iphonehome.eg', 'acc123', 'محاسب'],
-]
-
 export default function Login() {
   const { login, db, toast } = useStore()
-  const [email, setEmail] = useState('ahmed@iphonehome.eg')
-  const [password, setPassword] = useState('owner123')
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
   const [err, setErr] = useState('')
   const [busy, setBusy] = useState(false)
 
@@ -39,7 +31,7 @@ export default function Login() {
           </div>
         </div>
         <h1>{db.settings.storeName}</h1>
-        <p>نظام إدارة محل الموبايلات — دخول الموظفين</p>
+        <p>نظام إدارة محل الموبايلات — دخول صاحب المحل</p>
 
         <div className="form" style={{ gridTemplateColumns: '1fr' }}>
           <Field label="البريد الإلكتروني" error={err && !email.includes('@') ? err : ''}>
@@ -54,14 +46,6 @@ export default function Login() {
           {busy ? 'جاري الدخول…' : <><Icon name="lock" size={15} /> دخول</>}
         </button>
 
-        <div className="demo">
-          <div style={{ marginTop: 6 }}>حسابات تجريبية (اضغط للدخول السريع):</div>
-          {DEMO.map(([em, pw, label]) => (
-            <button key={em} type="button" onClick={() => { setEmail(em); setPassword(pw); setErr('') }}>
-              <span>{label} · {em}</span><span className="mono">{pw}</span>
-            </button>
-          ))}
-        </div>
       </form>
     </div>
   )
