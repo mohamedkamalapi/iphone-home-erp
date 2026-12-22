@@ -5,11 +5,13 @@ import { Icon } from '../components/icons'
 import { uid } from '../lib/format'
 import { downloadBlob } from '../lib/export'
 import { audit } from '../lib/posting'
+import { isStandalone, triggerInstall } from '../lib/install'
 
 export default function Settings() {
   const { db, commit, user, toast, resetDemo, exportJSON, importJSON } = useStore()
   const [s, setS] = useState({ ...db.settings })
   const [branch, setBranch] = useState({ name: '', address: '', phone: '' })
+  const [instSteps, setInstSteps] = useState(false)
   const fileRef = useRef<HTMLInputElement>(null)
 
   const saveSettings = () => {
@@ -25,6 +27,13 @@ export default function Settings() {
     const r = new FileReader()
     r.onload = () => setS({ ...s, logoDataUrl: String(r.result) })
     r.readAsDataURL(f)
+  }
+
+  const installApp = async () => {
+    const r = await triggerInstall()
+    if (r === 'prompted') toast('اتفضل ثبّت التطبيق من الرسالة اللي ظهرت')
+    else if (r === 'installed') toast('التطبيق متثبت بالفعل على الجهاز')
+    else setInstSteps(true)
   }
 
   const backup = () => {
@@ -131,6 +140,25 @@ export default function Settings() {
         </Card>
       </div>
 
+      <Card title="التطبيق" style={{ marginBottom: 12 }}>
+        <div className="row">
+          <span>
+            <b>تحميل التطبيق</b>
+            <div className="mut" style={{ fontSize: 11.5 }}>ثبّت النظام على الشاشة الرئيسية ويفتح زي أي تطبيق، من غير متصفح.</div>
+          </span>
+          <button className="btn btn-p btn-sm" onClick={installApp}>
+            <Icon name="download" size={14} /> {isStandalone() ? 'متثبت' : 'تحميل التطبيق'}
+          </button>
+        </div>
+        {instSteps && (
+          <div className="mut" style={{ fontSize: 12, marginTop: 10, lineHeight: 1.9 }}>
+            على الآيفون (Safari): زرار المشاركة ← «إضافة إلى الشاشة الرئيسية» ← إضافة.
+            <br />
+            على أندرويد (Chrome): قائمة ⋮ ← «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».
+          </div>
+        )}
+      </Card>
+
       <Card title="النسخ الاحتياطي والبيانات">
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
           <button className="btn" onClick={backup}><Icon name="download" size={15} /> تنزيل نسخة JSON</button>
@@ -144,8 +172,8 @@ export default function Settings() {
         </div>
         <div className="hr" />
         <div className="mut" style={{ fontSize: 12 }}>
-          البيانات محفوظة حاليًا على الجهاز (localStorage) والنظام شغال بالكامل من غير سيرفر.
-          ملفات SQL للـ Supabase موجودة في مجلد <span className="mono">supabase/migrations</span> جوه الكود، وجاهزة للتنفيذ أول ما يتوفر حساب — تفاصيل التشغيل في README.
+          البيانات محفوظة على السيرفر (Supabase) وبتتزامن بين كل الأجهزة، وفيه نسخة محلية على الجهاز بتشتغل لو النت قطع.
+          الدخول بحساب الموظف على السيرفر، وكل محل بياناته معزولة لوحده.
         </div>
         <div className="hr" />
         <div style={{ display: 'flex', gap: 20, flexWrap: 'wrap', fontSize: 12 }}>

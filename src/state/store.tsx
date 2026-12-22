@@ -3,7 +3,7 @@ import type { DB, ModuleKey, Role, User } from '../lib/types'
 import { buildSeed } from '../lib/seed'
 import { nowISO } from '../lib/format'
 import { SAVED_KEY, setCloudLinked } from '../lib/sync'
-import { COLLS, cloudOn, currentSession, ensureShop, pull, push, signIn, signOut, stripPasswords, subscribe } from '../lib/cloud'
+import { COLLS, cloudOn, currentSession, ensureShop, myShop, pull, push, signIn, signOut, stripPasswords, subscribe } from '../lib/cloud'
 
 const DB_KEY = 'iphonehome.erp.db.v3'
 const SESSION_KEY = 'iphonehome.erp.session'
@@ -163,12 +163,24 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     if (cloudOn) {
       const r = await signIn(email, password)
       if (!r.ok) return { ok: false, error: r.error }
-      const shop = await ensureShop()
+      const before = await myShop()
+      const shop = before || (await ensureShop())
       if (!shop) return { ok: false, error: 'مش قادر أوصل لقاعدة البيانات — حاول تاني' }
       shopRef.current = shop
-      const remote = await pull(shop)
-      if (Object.keys(remote).length) base = mergeRemote(remote)
-      else await syncUp(base)
+      if (before) {
+        const remote = await pull(shop)
+        if (Object.keys(remote).length) base = mergeRemote(remote)
+        else await syncUp(base)
+      } else {
+        // حساب جديد خالص: محله بيبدأ فاضي ببيانات الديمو، مش ببيانات جهاز حد تاني
+        const fresh = buildSeed()
+        try { localStorage.setItem(DB_KEY, JSON.stringify(fresh)) } catch {}
+        dbRef.current = fresh
+        setDb(fresh)
+        setTick((t) => t + 1)
+        base = fresh
+        await syncUp(fresh)
+      }
       setCloud('on')
       setCloudLinked(true)
       startLive(shop)
@@ -208,14 +220,24 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       const s = await currentSession()
       if (!alive) return
       if (!s) { setCloud('offline'); setCloudLinked(false); return }
-      const shop = await ensureShop()
+      const before = await myShop()
+      const shop = before || (await ensureShop())
       if (!alive) return
       if (!shop) { setCloud('offline'); setCloudLinked(false); return }
       shopRef.current = shop
-      const remote = await pull(shop)
-      if (!alive) return
-      if (Object.keys(remote).length === 0) await syncUp(dbRef.current)
-      else mergeRemote(remote)
+      if (before) {
+        const remote = await pull(shop)
+        if (!alive) return
+        if (Object.keys(remote).length === 0) await syncUp(dbRef.current)
+        else mergeRemote(remote)
+      } else {
+        const fresh = buildSeed()
+        try { localStorage.setItem(DB_KEY, JSON.stringify(fresh)) } catch {}
+        dbRef.current = fresh
+        setDb(fresh)
+        setTick((t) => t + 1)
+        await syncUp(fresh)
+      }
       setCloud('on')
       setCloudLinked(true)
       startLive(shop)
@@ -311,8 +333,8 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   }, [toast, syncUp])
 
   const value = useMemo<Ctx>(() => ({
-    db, tick, user, toasts, online, queued, cloud, commit, login, logout, toast, can, role, resetDemo, exportJSON, importJSON,
-  }), [db, tick, user, toasts, online, queued, cloud, commit, login, logout, toast, can, role, resetDemo, exportJSON, importJSON])
+    db, tick, user, toasts, online, queued, cloud, lastSaved, commit, login, logout, toast, can, role, resetDemo, exportJSON, importJSON,
+  }), [db, tick, user, toasts, online, queued, cloud, lastSaved, commit, login, logout, toast, can, role, resetDemo, exportJSON, importJSON])
 
   return <StoreCtx.Provider value={value}>{children}</StoreCtx.Provider>
 }

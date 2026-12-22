@@ -3,6 +3,7 @@ import { StoreProvider, useStore } from './state/store'
 import { Icon, AppleLogo } from './components/icons'
 import { Toasts } from './components/ui'
 import NicePickers from './components/NicePickers'
+import InstallBanner from './components/InstallBanner'
 import Login from './pages/Login'
 import Dashboard from './pages/Dashboard'
 import POS from './pages/POS'
@@ -255,6 +256,7 @@ function Shell() {
       </aside>
 
       <main className="main">
+        <InstallBanner />
         {!online && (
           <div className="card" style={{ marginBottom: 12, borderColor: 'rgba(255,159,10,.45)', background: 'rgba(255,159,10,.08)' }}>
             <div style={{ display: 'flex', gap: 8, alignItems: 'center', fontSize: 12.5 }}>

@@ -66,6 +66,15 @@ export async function currentSession() {
   } catch { return null }
 }
 
+/** the shop this account already belongs to, or null for a brand-new account */
+export async function myShop(): Promise<string | null> {
+  const c = sb()
+  if (!c) return null
+  const { data, error } = await c.rpc('ih_my_shop')
+  if (error) { console.warn('ih_my_shop', error.message); return null }
+  return (data as string) || null
+}
+
 /** the shop this account belongs to; a brand-new account gets its own empty shop */
 export async function ensureShop(name?: string): Promise<string | null> {
   const c = sb()
