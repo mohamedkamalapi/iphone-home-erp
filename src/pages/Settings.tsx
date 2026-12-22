@@ -32,9 +32,9 @@ export default function Settings() {
 
   const installApp = async () => {
     const r = await triggerInstall()
-    if (r === 'prompted') toast('اتفضل ثبّت التطبيق من الرسالة اللي ظهرت')
+    if (r === 'accepted') toast('اتفضل ثبّت التطبيق من الرسالة اللي ظهرت')
     else if (r === 'installed') toast('التطبيق متثبت بالفعل على الجهاز')
-    else setInstSteps(true)   // the sheet below shows the steps for this device
+    else setInstSteps(true)   // no prompt or it was closed -> the sheet shows the steps for this device
   }
 
   const backup = () => {

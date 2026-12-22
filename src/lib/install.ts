@@ -26,16 +26,24 @@ export function isIOS(): boolean {
   return /iphone|ipad|ipod/i.test(ua) || (/Macintosh/.test(ua) && 'ontouchend' in document)
 }
 
-/** 'prompted' = the browser's own install sheet opened, 'steps' = show the Safari steps */
-export async function triggerInstall(): Promise<'prompted' | 'steps' | 'installed'> {
+/**
+ * accepted  = the browser's install sheet opened and the user took it
+ * dismissed = the browser's sheet was closed / never shown  -> caller shows the steps
+ * steps     = this browser has no install prompt at all    -> caller shows the steps
+ * installed = already running as an installed app
+ */
+export async function triggerInstall(): Promise<'accepted' | 'dismissed' | 'steps' | 'installed'> {
   if (isStandalone()) return 'installed'
-  if (deferred) {
+  const ev: any = deferred
+  if (ev) {
+    let outcome: string = 'dismissed'
     try {
-      deferred.prompt()
-      await deferred.userChoice.catch(() => null)
-    } catch {}
+      ev.prompt()
+      const choice = await (ev.userChoice || Promise.resolve(null)).catch(() => null)
+      outcome = (choice && choice.outcome) || 'dismissed'
+    } catch { outcome = 'dismissed' }
     deferred = null
-    return 'prompted'
+    return outcome === 'accepted' ? 'accepted' : 'dismissed'
   }
   return 'steps'
 }

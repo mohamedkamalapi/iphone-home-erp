@@ -24,8 +24,8 @@ export default function InstallBanner() {
 
   const act = async () => {
     const r = await triggerInstall()
-    if (r === 'prompted' || r === 'installed') { dismissInstall(); setShow(false) }
-    else setSheet(true)   // no native prompt -> always show the real steps
+    if (r === 'accepted' || r === 'installed') { dismissInstall(); setShow(false) }
+    else setSheet(true)   // no prompt, or the prompt was closed -> always show the real steps
   }
 
   return (
